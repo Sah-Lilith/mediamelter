@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MediaMelter · Starry Stuff</title>
+<meta name="claude:search" content="MediaMelter is a realtime glitch art and databending tool. Load images, videos and audio, melt, sort, displace and corrupt them, mix several sources with random chunks or a timeline, react to music, save presets and export stills, frame sequences or video with audio. Dark theme with green, gold and magenta accents and a starry background by Starry Stuff.">
+<style>
+:root{--g:#54f590;--o:#ffc857;--m:#f253f2;--bg:#000;--pn:#0b0b0d;--fg:#f1eef5;--mut:#8f8a99;--ln:#26232c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace}
+main{display:grid;gap:14px;padding:14px;max-width:1500px;margin:0 auto;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){main{grid-template-columns:290px minmax(0,1fr) 290px;align-items:start}#L{order:-1}}
+.pn{background:rgba(11,11,13,.84);border:1px solid var(--ln);border-radius:18px;padding:12px 14px;backdrop-filter:blur(4px)}
+h1{font-size:16px;margin:0}.brand{letter-spacing:.24em;text-transform:uppercase;font-size:10.5px;background:linear-gradient(90deg,var(--g),var(--o),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;margin:2px 0 8px}
+details{border-top:1px solid var(--ln);padding:6px 0}summary{cursor:pointer;color:var(--o);letter-spacing:.12em;text-transform:uppercase;font-size:11px;padding:4px 0}
+canvas{width:100%;height:auto;background:#000;display:block;touch-action:none;cursor:crosshair;border:1px solid var(--ln);border-radius:16px}
+.r{display:grid;grid-template-columns:22px minmax(0,86px) 1fr 44px;gap:5px;align-items:center;margin:5px 0}
+.lb{display:inline-flex;align-items:center;gap:4px;min-width:0}.s{display:flex;gap:6px;align-items:center;margin:6px 0;justify-content:space-between}.s select{flex:1;min-width:0}
+input[type=range]{width:100%;min-width:0;accent-color:var(--m)}input[type=checkbox]{accent-color:var(--g);margin:0}
+.n,#pname{background:#000;color:var(--fg);border:1px solid var(--ln);border-radius:7px;padding:2px 4px;font:inherit}.n{width:44px;text-align:right;box-sizing:border-box}#pname{width:100%;box-sizing:border-box}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+button,select{font:inherit;color:var(--fg);background:#000;border:1px solid var(--ln);border-radius:999px;padding:4px 11px;cursor:pointer}select{border-radius:9px;padding:4px 6px}
+button:hover,select:hover{border-color:var(--g)}button:disabled{opacity:.4;cursor:default}
+.q{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid var(--mut);border-radius:50%;font:10px/1 sans-serif;font-style:normal;color:var(--mut);cursor:help;position:relative;flex:none}
+.q:hover,.q:focus{color:var(--g);border-color:var(--g);outline:none}
+.q:hover::after,.q:focus::after{content:attr(data-h);position:absolute;z-index:30;left:50%;top:20px;transform:translateX(-50%);width:215px;background:#15131a;border:1px solid var(--g);color:var(--fg);padding:7px 9px;border-radius:10px;font:11.5px/1.35 ui-monospace,monospace;text-align:left;white-space:normal;letter-spacing:0;text-transform:none}
+#info,#msg,.hint{color:var(--mut)}#msg{min-height:18px;margin-top:6px}.hint{margin:8px 0 0}
+#tl{margin-top:8px}.clip{display:flex;gap:8px;padding:5px 12px;border:1px solid var(--m);border-radius:999px;cursor:grab;user-select:none;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clip.on{background:rgba(242,83,242,.22);border-color:var(--g)}
+.mod{border-top:1px solid var(--ln);padding-top:6px;margin-top:8px}.mod .r2{display:flex;gap:4px}.mod .r2 select{flex:1;min-width:0}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#bg .s{opacity:.3;animation:tw 5s ease-in-out infinite}#bg .p{fill:none;stroke-width:1.3;opacity:.42}
+.c0{fill:var(--g);stroke:var(--g)}.c1{fill:var(--o);stroke:var(--o)}.c2{fill:var(--m);stroke:var(--m)}#bg .p{fill:none}
+@keyframes tw{50%{opacity:.07}}@media(prefers-reduced-motion:reduce){#bg .s{animation:none}}
+.lk{width:22px;height:22px;padding:0;border-radius:6px;font-size:12px;line-height:1;opacity:.5;background:#000}.lk.on{opacity:1;border-color:var(--m);background:rgba(242,83,242,.22)}
+button.on{border-color:var(--m);background:rgba(242,83,242,.22)}.scb{min-width:30px;padding:4px 0;border-radius:8px}.scb.on{border-color:var(--g);color:var(--g);background:#000}
+</style></head><body>
+<main>
+<div id="C"><canvas id="c" width="480" height="360"></canvas>
+<div class="row" id="tr"><button id="back">◀ Step</button><button id="play">Play</button><button id="fwd">Step ▶</button><span id="info"></span></div>
+<div class="row" id="tl"></div>
+<p class="hint">Space play/pause · ← → step · S save still · drag on the image to drip · drop files to load</p><div id="msg"></div></div>
+<aside class="pn" id="L"><h1>MediaMelter</h1><div class="brand">✦ Starry Stuff ✦</div></aside>
+<aside class="pn" id="R"></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d',{willReadFrequently:true}),ex=document.createElement('canvas'),vc=document.createElement('canvas'),vctx=vc.getContext('2d',{willReadFrequently:true});
+let W=480,H=360,src,cur,out,o,t=0,fr=0,mx=-1e4,my=-1e4,down=false,paused=true,stepN=0,backN=0,hist=[],gen=0,ruby=false,swapA=null,tlT=0,lt=0,ms=[],pl=null,cimg=null,busy=false,last=0,dl=null,mr=null,rt=0,recF=false,fcap=[],sn=0,actx,dest,mixN,ana,adat,auds=[],learning=false,learnK=null,kb='',midiOn=false;
+let paintMode=false,painting=false,maskBuf=null,autoRec=false,autoPlay=false,aT=0,autoLen=0,auto={},storeMode=false,xf=null,gl=0,scenes=[];
+const lv={bass:0,mid:0,treble:0,level:0},P={},D={},lfc={},mods=[],mm={},SEL=[],NR=['clip','trans','ilace','feed','cchance','chold','camt','sfade','brush'];
+const msg=s=>$('msg').textContent=s,lum=p=>(p&255)+((p>>8)&255)+((p>>16)&255),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const KEYS={l:lum,r:p=>(p&255)*3,g:p=>((p>>8)&255)*3,b:p=>((p>>16)&255)*3};
+const hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+const PALS={starry:['#000000','#ffffff','#54f590','#b3fcce','#7ef9ac','#2eee76','#08e159','#ffc857','#ffe7b5','#ffd681','#ffbc31','#ffaf09','#f253f2','#fcb3fc','#f77df7','#ea2dea','#d908d9'].map(hx),mono:[[0,0,0],[85,85,85],[170,170,170],[255,255,255]],gb:['#0f380f','#306230','#8bac0f','#9bbc0f'].map(hx),cga:['#000000','#55ffff','#ff55ff','#ffffff'].map(hx),rgb:[[0,0,0],[255,0,0],[0,255,0],[0,0,255],[255,255,0],[0,255,255],[255,0,255],[255,255,255]]};
+
+/* ---------- UI builders ---------- */
+const Qm=h=>'<i class="q" tabindex="0" data-h="'+h.replace(/"/g,'&quot;')+'">?</i>';
+function grp(par,title,open){const d=document.createElement('details');d.open=open!==false;d.innerHTML='<summary>'+title+'</summary><div></div>';par.appendChild(d);return d.lastChild}
+function setP(k,v){const d=D[k];v=clamp(Math.round(v),d.lo,d.hi);P[k]=v;d.rg.value=d.nm.value=v}
+function slider(par,[k,l,lo,hi,df,h]){P[k]=df;lfc[k]=df;const r=document.createElement('div');r.className='r';
+ r.innerHTML='<button class="lk" title="Lock: Randomize will not change this slider">🔓</button>'+'<span class="lb">'+l+Qm(h)+'</span><input type="range" min="'+lo+'" max="'+hi+'" value="'+df+'"><input type="number" class="n" min="'+lo+'" max="'+hi+'" value="'+df+'">';
+ const [lk,,rg,nm]=[...r.children];lk.checked=false;lk.onclick=()=>{lk.checked=!lk.checked;lk.textContent=lk.checked?'🔒':'🔓';lk.classList.toggle('on',lk.checked)};D[k]={lo,hi,rg,nm,lk};
+ const set=v=>{setP(k,+v||0);lfc[k]=P[k];if(autoRec)arec(k)};rg.oninput=()=>set(rg.value);nm.onchange=()=>set(nm.value);rg.onpointerdown=()=>{if(learning)learnK=k};par.appendChild(r)}
+function sel(par,id,l,opts,h,df){const r=document.createElement('div');r.className='s';r.innerHTML='<span class="lb">'+l+Qm(h)+'</span><select id="'+id+'">'+opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select>';par.appendChild(r);if(df)$(id).value=df;SEL.push(id)}
+function chk(par,id,l,h,on){const r=document.createElement('div');r.className='s';r.innerHTML='<span class="lb"><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'>'+l+Qm(h)+'</span>';par.appendChild(r)}
+function brow(par,list){const r=document.createElement('div');r.className='row';list.forEach(([id,t,h])=>r.insertAdjacentHTML('beforeend','<button id="'+id+'">'+t+'</button>'+Qm(h)));par.appendChild(r)}
+[['back','Go back one frame (restores up to 40 earlier frames).'],['play','Start or stop the process. Nothing runs until you press Play.'],['fwd','Advance exactly one frame.']].forEach(([id,h])=>$(id).insertAdjacentHTML('afterend',Qm(h)));
+
+const Lp=$('L'),Rp=$('R');let g;
+g=grp(Lp,'Media');
+brow(g,[['load','Load media','Replace the sources with images or videos. Select several files at once to combine them.'],['add','Add media','Append more images or videos to the current set and the timeline.'],['aload','Load audio','Add one or more audio files. They drive audio reactions and act as the soundtrack when you record. Tick which ones are audible in Audio sources.']]);
+g.insertAdjacentHTML('beforeend','<input type="file" id="file" accept="image/*,video/*" multiple hidden><input type="file" id="afile" accept="audio/*" multiple hidden>');
+sel(g,'ilmode','Combine',[['rows','Interlace rows'],['cols','Interlace columns'],['check','Checker'],['field','Alt. fields'],['rand','Random chunks'],['tl','Timeline']],'How several sources are mixed. Random chunks re-cuts every frame into random pieces from random sources. Timeline plays the clips in order with a glitchy transition between them. Drag the clip pills to reorder.','rows');
+[['ilace','Chunk size',1,64,2,'Band size for interlacing. In Random chunks and timeline transitions it sets the largest width and height of the random squares and rectangles.'],['clip','Clip secs',1,60,6,'Timeline: how many seconds each clip plays before moving on.'],['trans','Transition',0,50,15,'Timeline: transition length in tenths of a second. During it the picture breaks into random chunks of the next clip.']].forEach(d=>slider(g,d));
+[['camt','Combine amount',0,100,5,'How much of the primary source the other sources take over. In random chunks it is the share of the picture covered. In rows, columns, checker and fields it is the share of bands replaced. 0 leaves the primary untouched.'],['cchance','Combine chance',0,100,60,'Chance that the combine happens at all. Otherwise only the primary source is shown until the next roll. 100 always combines, 0 never does.'],['chold','Hold frames',1,300,1,'How many frames a combine layout (random chunks, timeline pieces, and the combine-or-not roll) is kept before it is re-rolled. 1 re-rolls every frame.']].forEach(d=>slider(g,d));
+sel(g,'solo','Show',[['','All (combine)']],'Show only one loaded source instead of combining them. Keys 1 to 9 pick a source and 0 shows all. Clicking a clip pill below the picture also switches.','');
+sel(g,'prim','Primary',[['0','1']],'The main source. Combining only lays pieces of the other sources over this one. In Timeline mode the current clip is the primary.','0');
+g=grp(Lp,'Audio sources');g.insertAdjacentHTML('beforeend','<div id="asrc"></div>');
+g=grp(Lp,'Media effects');
+sel(g,'medsel','Editing',[['0','demo']],'Pick which source the effects below apply to. They change only that source, before the sources are combined. The Effects panel on the right affects everything.','0');
+['solo','medsel','prim'].forEach(i=>SEL.splice(SEL.indexOf(i),1));
+const FXU={};
+[['shift','RGB split',0,60,'Moves red and blue sideways on this source only.'],['sort','Pixel sort',0,100,'Pixel sort on this source only. Key, direction and palette follow the global menus.'],['thr','Sort thresh',0,100,'Brightness limit for the sort on this source.'],['crush','Bit crush',0,6,'Low colour bits dropped on this source.'],['xor','XOR',0,255,'XOR value for this source colours.'],['pal','Palette mix',0,100,'Palette snapping on this source, using the selected palette.'],['dith','Dither',0,100,'Dither amount before palette snapping on this source.']].forEach(([k,l,lo,hi,h])=>{
+ const r=document.createElement('div');r.className='r';r.innerHTML='<span></span><span class="lb">'+l+Qm(h)+'</span><input type="range" min="'+lo+'" max="'+hi+'" value="0"><input type="number" class="n" min="'+lo+'" max="'+hi+'" value="0">';
+ const [,,rg,nm]=[...r.children],set=v=>{const m=ms[+$('medsel').value];v=clamp(Math.round(+v||0),lo,hi);if(m)m.fx[k]=v;rg.value=nm.value=v};rg.oninput=()=>set(rg.value);nm.onchange=()=>set(nm.value);FXU[k]={rg,nm};g.appendChild(r)});
+sel(g,'mask','Mask',[['off','No mask'],['lum','Bright areas'],['lumi','Dark areas'],['paint','Painted']],'Limits the effects on this source to part of its picture. Bright or dark areas follow the source brightness. Painted uses the brush below. Outside the mask the source stays untouched.','off');
+SEL.splice(SEL.indexOf('mask'),1);
+brow(g,[['mpaint','Paint mask','Toggle painting on the picture for the source chosen in Editing. Drag to paint, tick Erase to remove. While on, dragging no longer pours melt.'],['mclear','Clear mask','Erase the painted mask of this source.']]);
+chk(g,'merase','Erase','Paint removes the mask instead of adding to it.',false);
+slider(g,['brush','Brush size',2,80,24,'Radius of the mask brush in pixels.']);
+$('mask').onchange=()=>{const m=ms[+$('medsel').value];if(m)m.mask=$('mask').value};
+$('mpaint').onclick=()=>{paintMode=!paintMode;$('mpaint').classList.toggle('on',paintMode);$('mpaint').textContent=paintMode?'Painting… click to stop':'Paint mask';if(paintMode){const m=ms[+$('medsel').value];if(m){m.mask='paint';$('mask').value='paint'}}if(paused)render(false)};
+$('mclear').onclick=()=>{const m=ms[+$('medsel').value];if(m&&m.mkP)m.mkP.fill(0);if(paused)render(false)};
+function fxShow(){const m=ms[+$('medsel').value];for(const k in FXU){const v=m&&m.fx?m.fx[k]:0;FXU[k].rg.value=FXU[k].nm.value=v}if($('mask'))$('mask').value=m&&m.mask?m.mask:'off'}
+$('medsel').onchange=fxShow;
+function popSel(){const s=$('solo'),m=$('medsel'),pm=$('prim'),sv=s.value,mv=m.value,pv=pm.value;s.innerHTML='';m.innerHTML='';pm.innerHTML='';s.add(new Option('All (combine)',''));
+ ms.forEach((x,i)=>{const t=(i+1)+'. '+x.n;s.add(new Option(t,i));m.add(new Option(t,i));pm.add(new Option(t,i))});
+ s.value=ms[+sv]&&sv!==''?sv:'';m.value=ms[+mv]?mv:'0';pm.value=ms[+pv]?pv:'0';fxShow()}
+g=grp(Lp,'Export');
+sel(g,'fps','Frame rate',[['12','12 fps'],['15','15 fps'],['24','24 fps'],['30','30 fps'],['60','60 fps']],'How many frames per second are processed, shown and recorded. Lower values look choppier on purpose and are lighter on slow machines.','30');
+sel(g,'fmt2','Still format',[['png','PNG'],['jpg','JPG'],['webp','WebP']],'File type used by Save still.');
+sel(g,'scale','Export scale',[['1','1×'],['2','2×'],['3','3×'],['4','4×']],'Upscales exports with hard pixel edges.');
+brow(g,[['shot','Save still','Save the current frame as an image.'],['rec','Record video','Record the canvas plus the original audio of your videos and any loaded audio file. Press again to stop and save.'],['recf','Record frames (zip)','Capture every frame as a numbered PNG and save them in a zip. While paused each step captures one frame.'],['reca','Record to audio end','Plays the loaded audio from the start, records video with that audio, and stops when the audio ends.']]);
+g=grp(Lp,'Presets');
+g.insertAdjacentHTML('beforeend','<div class="s"><select id="pre"></select>'+Qm('Built-in presets and your own saved ones (marked with a star). Applying one zeroes the effect sliders first.')+'</div><div class="s"><input id="pname" placeholder="name for a new preset" maxlength="40">'+Qm('Type a name and press Save to keep the current sliders and menus in this browser.')+'</div>');
+brow(g,[['psave','Save preset','Store the current settings under the typed name.'],['pdel','Delete','Delete the selected custom preset.'],['zero','Zero all','Set every slider to its minimum.'],['rnd','Randomize','Randomize the sliders. Click the padlock left of a slider to lock it so Randomize skips it.'],['reset','Reset','Restore the source picture and clear the melt.']]);
+
+g=grp(Lp,'Scenes');
+{const sr=document.createElement('div');sr.className='row';for(let i=0;i<8;i++){const b=document.createElement('button');b.className='scb';b.textContent=i+1;b.onclick=()=>{if(storeMode){scenes[i]=snapNow();try{localStorage.setItem(SK,JSON.stringify(scenes))}catch(e){}sUI();msg('Stored scene '+(i+1))}else recall(i)};sr.appendChild(b)}
+sr.insertAdjacentHTML('beforeend',Qm('Click a number to recall that scene. Turn on Store mode first to save the current setup into a slot. Shift+1 to Shift+8 recall from the keyboard. MIDI program change 0 to 7, or notes C4 to G4, also recall.'));g.appendChild(sr)}
+brow(g,[['sstore','Store mode','When on, clicking a numbered slot saves the current sliders, menus and modulators into it.']]);
+sel(g,'strans','Transition',[['cut','Cut'],['fade','Crossfade'],['glitch','Glitch cut']],'How scenes switch. Crossfade slides the sliders to the new values. Glitch cut switches instantly with a short burst of byte corruption.','fade');
+SEL.splice(SEL.indexOf('strans'),1);
+slider(g,['sfade','Fade frames',1,300,48,'How many frames a crossfade takes.']);
+$('sstore').onclick=()=>{storeMode=!storeMode;$('sstore').classList.toggle('on',storeMode);$('sstore').textContent=storeMode?'Store mode: ON':'Store mode'};
+g=grp(Rp,'Melt');
+[['melt','Melt',0,100,40,'How fast pixels drip along the melt direction. 0 stops the drip.'],['hold','Re-inject',0,100,5,'Chance per pixel each frame of restoring the original source. Low values let it melt away for good, high values keep it recovering. The scale is not linear.'],['feed','Video feed',0,100,0,'Chance per pixel each frame of taking the live video frame, so a playing video keeps updating through the melt.'],['disp','Lum displace',0,100,0,'Warps the picture using the brightness of the source, so bright and dark areas push pixels in different directions.'],['oflow','Flow melt',0,100,0,'Video only. Pixels flow along the real motion in the video and keep sliding for a moment after it stops, so movement leaves melting trails. Works together with the melt direction.']].forEach(d=>slider(g,d));
+sel(g,'mdir','Melt dir',[['d','↓ down'],['u','↑ up'],['r','→ right'],['l','← left']],'Direction the pixels drip. Dragging on the image pours extra drip from where you hold.','d');
+sel(g,'dax','Displace axis',[['h','horizontal'],['v','vertical'],['b','both']],'Which way luminance displacement pushes pixels.','h');
+g=grp(Rp,'Color');
+[['shift','RGB split',0,60,12,'Moves the red and blue channels sideways in opposite directions.'],['crush','Bit crush',0,6,0,'Throws away low colour bits for harsh banding.'],['xor','XOR',0,255,0,'XORs every colour channel with this number for inverted, electric colours.'],['pal','Palette mix',0,100,0,'Snaps colours to the chosen palette. 100 is fully quantized, lower values only convert some pixels.'],['dith','Dither',0,100,0,'Adds an ordered dither pattern before palette snapping so gradients turn into patterns.']].forEach(d=>slider(g,d));
+sel(g,'pal','Palette',[['starry','Starry Stuff'],['mono','Mono 4'],['gb','Game Boy'],['cga','CGA'],['rgb','RGB 8']],'Colours used by Palette mix.','starry');
+g=grp(Rp,'Pixel sort');
+[['sort','Pixel sort',0,100,0,'How many lines are sorted each frame.'],['thr','Sort thresh',0,100,40,'Only pixels above this level on the chosen key are sorted.']].forEach(d=>slider(g,d));
+sel(g,'skey','Sort key',[['l','luma'],['r','red'],['g','green'],['b','blue']],'Which value is sorted and thresholded.','l');
+sel(g,'sdir','Sort dir',[['r','→ low to high'],['l','← high to low'],['d','↓ low to high'],['u','↑ high to low']],'Axis and order of the sort, from low to high values of the chosen sort key (luma, red, green or blue).','r');
+g=grp(Rp,'Corruption');
+slider(g,['bytes','Byte hits',0,400,3,'How many bytes are damaged each frame.']);
+sel(g,'fmt','Format',[['jpeg','JPEG'],['webp','WebP'],['raw','Raw pixels']],'Data that gets damaged. JPEG and WebP re-encode the frame, damage the file, and decode it again. Raw damages the pixel bytes directly with no codec, which is faster.','jpeg');
+sel(g,'mode','Damage type',[['noise','noise'],['swap','swap bytes'],['smear','smear'],['zero','zero out'],['bitflip','bit flip'],['add','add value'],['reverse','reverse chunk'],['echo','echo (Audacity style)']],'How bytes are damaged. Smear repeats chunks, echo mixes in earlier bytes like a delay effect.','noise');
+chk(g,'fb','Feed back','When on, the corrupted result becomes the next frame so damage compounds.',true);
+g=grp(Rp,'Time');
+[['mosh','Datamosh',0,100,0,'Video only. Moves the picture along the motion of the video instead of refreshing it. Set Re-inject and Video feed to 0 for the classic look.'],['slit','Slit-scan',0,39,0,'Each row shows an older frame, up to this many frames back.'],['fswap','Frame swap',0,100,0,'Chance per frame that the next frame is shown before the current one, like putting frame 2 before frame 1.']].forEach(d=>slider(g,d));
+g=grp(Rp,'Automation');
+brow(g,[['arec','Record','Records your slider moves while playing. Press Play (and start your audio) first, then Record, then move sliders. Press again to finish.'],['aplay','Play','Replays the recorded slider moves in a loop. They are also baked into video exports.'],['aclr','Clear','Delete the recording.']]);
+$('arec').onclick=()=>{if(!autoRec){autoPlay=false;$('aplay').classList.remove('on');$('aplay').textContent='Play';auto={};autoLen=0;aT=0;autoRec=true;$('arec').classList.add('on');$('arec').textContent='Stop';msg('Recording slider moves. Time only advances while playing.')}else{autoRec=false;autoLen=aT;$('arec').classList.remove('on');$('arec').textContent='Record';msg('Recorded '+autoLen.toFixed(1)+' seconds.')}};
+$('aplay').onclick=()=>{if(autoRec)return;if(!autoPlay&&autoLen<=0){msg('Nothing recorded yet.');return}autoPlay=!autoPlay;if(autoPlay)aT=0;$('aplay').classList.toggle('on',autoPlay);$('aplay').textContent=autoPlay?'Stop playback':'Play'};
+$('aclr').onclick=()=>{auto={};autoLen=0;autoPlay=false;$('aplay').classList.remove('on');$('aplay').textContent='Play';msg('Automation cleared.')};
+g=grp(Rp,'Modulators');
+brow(g,[['addmod','+ Add modulator','Add an LFO or an audio reaction. Each one moves a slider of your choice. Add as many as you like, several can drive the same slider.']]);
+g.insertAdjacentHTML('beforeend','<div id="mods"></div>');
+g=grp(Rp,'MIDI',false);brow(g,[['midi','MIDI learn','Click, then click a slider and move a knob to map it. Uses MIDI CC messages.']]);
+
+/* ---------- state helpers ---------- */
+const hasFX=F=>F.shift>0||F.sort>0||F.crush>0||F.xor>0||F.pal>0,newFX=()=>({shift:0,sort:0,thr:40,crush:0,xor:0,pal:0,dith:0});
+const vs=()=>ms.map(m=>m.v).filter(Boolean),needG=()=>ms.length>1||ms.some(x=>x.v||hasFX(x.fx));
+function tlState(){const k=ms.length||1,L=P.clip,i=Math.floor(tlT/L)%k,rem=L-(tlT%L),T=P.trans/10;return{a:i,b:(i+1)%k,pr:T>0&&rem<T?1-rem/T:0}}
+function alloc(iw,ih){W=480;H=Math.max(120,Math.min(560,Math.round(480*ih/iw)));cv.width=W;cv.height=H;vc.width=W;vc.height=H;src=new Uint32Array(W*H);cur=src.slice();out=ctx.createImageData(W,H);o=new Uint32Array(out.data.buffer);cimg=null;hist=[];fr=0;gen++;pl=null}
+function demo(){const c=document.createElement('canvas');c.width=480;c.height=360;const k=c.getContext('2d'),gr=k.createLinearGradient(0,0,480,360);gr.addColorStop(0,'#f253f2');gr.addColorStop(.5,'#ffc857');gr.addColorStop(1,'#54f590');
+ k.fillStyle=gr;k.fillRect(0,0,480,360);k.fillStyle='#000';k.beginPath();k.arc(170,180,110,0,7);k.fill();k.fillStyle='#fff';k.fillRect(160,50,18,260);k.font='bold 72px sans-serif';k.fillText('MELT',270,210);return c}
+function grabOne(m){vctx.drawImage(m.el,0,0,W,H);return new Uint32Array(vctx.getImageData(0,0,W,H).data.buffer.slice(0))}
+function grabV(){const tl=$('ilmode').value=='tl'&&ms.length>1,s=tl?tlState():null,so=$('solo').value;
+ ms.forEach((m,i)=>{if(so!==''?i!=+so:(s&&i!=s.a&&i!=s.b))return;if(m.v){vctx.drawImage(m.v,0,0,W,H);m.b.set(new Uint32Array(vctx.getImageData(0,0,W,H).data.buffer))}
+  if(hasFX(m.fx)){if(!m.q||m.q.length!=W*H)m.q=new Uint32Array(W*H);fxApply(m.q,m.b,m.fx);blendMask(m);m.p=m.q}else m.p=m.b});compose()}
+const nb=()=>gl>0?Math.max(P.bytes,160):P.bytes;
+const SK='starry.mediamelter.scenes';try{scenes=JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){}
+const snapNow=()=>({P:{...P},S:Object.fromEntries(SEL.map(i=>[i,$(i).value])),fb:$('fb').checked,M:mods.map(({t,s,r,d})=>({t,s,r,d}))});
+function sUI(){document.querySelectorAll('.scb').forEach((b,i)=>b.classList.toggle('on',!!scenes[i]))}
+function applyS(p){if(p.S)for(const i in p.S)if($(i))$(i).value=p.S[i];if('fb' in p)$('fb').checked=p.fb;if(p.M){[...mods].forEach(M=>M.x.click());p.M.forEach(addMod)}}
+function recall(i){const sc=scenes[i];if(!sc){msg('Scene '+(i+1)+' is empty. Turn on Store mode and click it to save.');return}const m=$('strans').value;
+ if(m=='fade'){xf={from:{...P},to:sc.P,n:Math.max(1,P.sfade),i:0};applyS(sc)}else{apply(sc,true);if(m=='glitch')gl=12}msg('Scene '+(i+1))}
+function fadeStep(){if(!xf)return;xf.i++;const u=Math.min(1,xf.i/xf.n);for(const k in xf.to)if(D[k]&&xf.from[k]!=null){setP(k,xf.from[k]+(xf.to[k]-xf.from[k])*u);lfc[k]=P[k]}if(u>=1)xf=null}
+const arec=k=>{(auto[k]=auto[k]||[]).push([aT,P[k]])};
+function aval(ev,tt){if(tt<=ev[0][0])return ev[0][1];for(let i=1;i<ev.length;i++)if(tt<=ev[i][0]){const a=ev[i-1],b=ev[i],u=(tt-a[0])/Math.max(1e-6,b[0]-a[0]);return a[1]+(b[1]-a[1])*u}return ev[ev.length-1][1]}
+function autoStep(){if(!autoPlay||autoLen<=0)return;const tt=aT%autoLen;for(const k in auto)if(D[k]){setP(k,aval(auto[k],tt));lfc[k]=P[k]}}
+function blendMask(m){const md=m.mask||'off';if(md=='off')return;const n=W*H,q=m.q,b=m.b;let mk=null;
+ if(md=='paint')mk=m.mkP&&m.mkP.length==n?m.mkP:null;else{mk=maskBuf&&maskBuf.length==n?maskBuf:(maskBuf=new Uint8Array(n));for(let i=0;i<n;i++){const v=lum(b[i])/3;mk[i]=md=='lumi'?255-v:v}}
+ if(!mk)return;for(let i=0;i<n;i++){const w=mk[i];if(w==255)continue;if(w==0){q[i]=b[i];continue}const a=w/255,p=b[i],r=q[i];
+  q[i]=(0xff000000|(((p>>16&255)*(1-a)+(r>>16&255)*a)|0)<<16|(((p>>8&255)*(1-a)+(r>>8&255)*a)|0)<<8|(((p&255)*(1-a)+(r&255)*a)|0))>>>0}}
+function paintAt(){const m=ms[+$('medsel').value];if(!m)return;if(!m.mkP||m.mkP.length!=W*H)m.mkP=new Uint8Array(W*H);
+ const r=P.brush,er=$('merase').checked,x0=Math.max(0,mx-r|0),x1=Math.min(W-1,mx+r|0),y0=Math.max(0,my-r|0),y1=Math.min(H-1,my+r|0);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const d=Math.hypot(x-mx,y-my);if(d>r)continue;const v=255*Math.min(1,(1-d/r)*2),i=y*W+x;m.mkP[i]=er?Math.max(0,m.mkP[i]-v):Math.max(m.mkP[i],v)}
+ m.mask='paint';$('mask').value='paint';if(paused)render(false)}
+function drawMaskOverlay(){const m=ms[+$('medsel').value];if(!m||!m.mkP||m.mkP.length!=W*H)return;const ov=ctx.getImageData(0,0,W,H),d=ov.data;
+ for(let i=0;i<m.mkP.length;i++){const a=m.mkP[i]/255*.55;if(a){d[i*4]=d[i*4]*(1-a)+242*a;d[i*4+1]=d[i*4+1]*(1-a)+83*a;d[i*4+2]=d[i*4+2]*(1-a)+242*a}}ctx.putImageData(ov,0,0)}
+let flowV=null,pl2=null;
+function flowStep(){const n=src.length,L=new Uint16Array(n);for(let i=0;i<n;i++)L[i]=lum(src[i]);
+ const B=8,bw=Math.ceil(W/B),bh=Math.ceil(H/B);
+ if(!flowV||flowV.bw!=bw||flowV.bh!=bh)flowV={bw,bh,x:new Float32Array(bw*bh),y:new Float32Array(bw*bh)};
+ if(pl2&&pl2.length==n){
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){const x0=bx*B,y0=by*B;let bd=1e9,bdx=0,bdy=0;
+   for(let dy=-8;dy<=8;dy+=2)for(let dx=-8;dx<=8;dx+=2){let sum=0;
+    for(let y=0;y<B;y+=2)for(let x=0;x<B;x+=2){const yy=y0+y,xx=x0+x;if(yy>=H||xx>=W)continue;const sy=yy+dy,sx=xx+dx;if(sy<0||sy>=H||sx<0||sx>=W){sum+=765;continue}sum+=Math.abs(pl2[yy*W+xx]-L[sy*W+sx])}
+    if(sum<bd||(sum==bd&&Math.abs(dx)+Math.abs(dy)<Math.abs(bdx)+Math.abs(bdy))){bd=sum;bdx=dx;bdy=dy}}
+   const i=by*bw+bx;flowV.x[i]=flowV.x[i]*.8+bdx*.2;flowV.y[i]=flowV.y[i]*.8+bdy*.2}}
+ pl2=L}
+function advect(){const n=new Uint32Array(cur.length),k=P.oflow/25,B=8,bw=flowV.bw,bh=flowV.bh,fx=flowV.x,fy=flowV.y;
+ for(let y=0;y<H;y++){const gy=clamp((y-B/2)/B,0,bh-1),y0=Math.floor(gy),y1=Math.min(bh-1,y0+1),ty=gy-y0;
+  for(let x=0;x<W;x++){const gx=clamp((x-B/2)/B,0,bw-1),x0=Math.floor(gx),x1=Math.min(bw-1,x0+1),tx=gx-x0,
+   a=y0*bw+x0,b=y0*bw+x1,c=y1*bw+x0,d=y1*bw+x1,w0=(1-tx)*(1-ty),w1=tx*(1-ty),w2=(1-tx)*ty,w3=tx*ty,
+   vx=fx[a]*w0+fx[b]*w1+fx[c]*w2+fx[d]*w3,vy=fy[a]*w0+fy[b]*w1+fy[c]*w2+fy[d]*w3;
+   n[y*W+x]=cur[clamp(Math.round(y-vy*k),0,H-1)*W+clamp(Math.round(x-vx*k),0,W-1)]}}
+ cur=n}
+let lay=null;
+function compose(){const k=ms.length;if(!k)return;const md=$('ilmode').value,so=$('solo').value;
+ if(so!==''&&ms[+so]){src.set(ms[+so].p);return}
+ if(k==1){src.set(ms[0].p);return}
+ const tl=md=='tl',s=tlState(),pri=tl?(s.pr<.5?s.a:s.b):Math.min(k-1,+$('prim').value||0),oth=[];for(let i=0;i<k;i++)if(i!=pri)oth.push(i);
+ if(!lay||lay.age>=P.chold||lay.k!=k||lay.md!=md||lay.pri!=pri){lay={age:0,k,md,pri,seed:Math.random()*1e6|0,on:tl||Math.random()*100<P.cchance,rects:[]};
+  if(tl||md=='rand'){const cov=tl?(s.pr<.5?s.pr*2:2-2*s.pr):P.camt/100,sz=8+P.ilace*6,n=Math.round(W*H*cov*(tl?2.2:1)/(sz*sz));
+   for(let i=0;i<n;i++){const w=8+(Math.random()*P.ilace*12|0),h=Math.random()<.4?w:8+(Math.random()*P.ilace*12|0);lay.rects.push({x:Math.random()*(W-1)|0,y:Math.random()*(H-1)|0,w,h,j:tl?(s.pr<.5?s.b:s.a):oth[Math.random()*oth.length|0]})}}}
+ lay.age++;
+ if(!lay.on||(tl&&s.pr==0)){src.set(ms[pri].p);return}
+ if(tl||md=='rand'){src.set(ms[pri].p);for(const r of lay.rects){const pj=ms[r.j].p,x2=Math.min(W,r.x+r.w);for(let yy=r.y;yy<Math.min(H,r.y+r.h);yy++)src.set(pj.subarray(yy*W+r.x,yy*W+x2),yy*W+r.x)}return}
+ const bw=P.ilace,hs=b=>((Math.imul(b|0,2654435761)+lay.seed)>>>0)%100;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,yy=Math.floor(y/bw),xx=Math.floor(x/bw),j=md=='cols'?xx:md=='check'?xx+yy:md=='field'?yy+fr:yy,id=md=='check'?xx*7919+yy:j;src[i]=ms[hs(id)<P.camt?oth[j%oth.length]:pri].p[i]}}
+
+/* ---------- audio ---------- */
+function ensureAudio(){if(actx)return;actx=new(window.AudioContext||window.webkitAudioContext)();dest=actx.createMediaStreamDestination();mixN=actx.createGain();ana=actx.createAnalyser();ana.fftSize=1024;adat=new Uint8Array(ana.frequencyBinCount);mixN.connect(ana);mixN.connect(dest);mixN.connect(actx.destination)}
+function hook(el){ensureAudio();const s=actx.createMediaElementSource(el),gn=actx.createGain();s.connect(gn);gn.connect(mixN);return gn}
+function tickAudio(){if(!ana)return;ana.getByteFrequencyData(adat);const n=adat.length,av=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=adat[i];return s/(b-a)/255};
+ lv.bass=av(1,n*.012|0||2);lv.mid=av(n*.012|0,n*.08|0);lv.treble=av(n*.08|0,n*.5|0);lv.level=(lv.bass+lv.mid+lv.treble)/3}
+function setGains(){if(!actx)return;const k=ms.length,tl=$('ilmode').value=='tl',s=tl?tlState():null,so=$('solo').value;
+ ms.forEach((m,i)=>{if(m.g)m.g.gain.value=!m.am?0:so!==''?(i==+so?1:0):tl?(i==s.a?1-s.pr:i==s.b&&k>1?s.pr:0):1/Math.sqrt(k)});
+ auds.forEach(x=>x.g.gain.value=x.on?1:0)}
+function aUI(){const el=$('asrc');if(!el)return;el.innerHTML='';
+ const row=(txt,on,cb,rm)=>{const r=document.createElement('div');r.className='s';const l=document.createElement('label');l.className='lb';const c=document.createElement('input');c.type='checkbox';c.checked=on;c.onchange=()=>cb(c.checked);l.append(c,' '+txt);r.appendChild(l);if(rm){const b=document.createElement('button');b.textContent='✕';b.title='Remove';b.onclick=rm;r.appendChild(b)}el.appendChild(r)};
+ ms.forEach(m=>{if(m.v)row('🎞 '+m.n,m.am,v=>m.am=v)});
+ auds.forEach((x,i)=>row('♪ '+x.n,x.on,v=>x.on=v,()=>{x.a.pause();URL.revokeObjectURL(x.a.src);x.g.disconnect();auds.splice(i,1);aUI()}));
+ if(!el.children.length)el.textContent='No audio sources yet.'}
+$('aload').onclick=()=>$('afile').click();
+$('afile').onchange=e=>{try{ensureAudio();[...e.target.files].forEach(f=>{const a=new Audio(URL.createObjectURL(f));a.preload='auto';const g=actx.createGain();actx.createMediaElementSource(a).connect(g);g.connect(mixN);auds.push({a,g,n:f.name,on:true});if(!paused)a.play().catch(()=>{})});aUI();msg(e.target.files.length+' audio file(s) added.')}catch(x){msg('Could not load that audio.')}e.target.value=''};
+
+/* ---------- media ---------- */
+function mk(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f);if(f.type.startsWith('video/')){const v=document.createElement('video');v.loop=true;v.playsInline=true;v.preload='auto';v.style.display='none';document.body.appendChild(v);v.onloadeddata=()=>res({v,el:v,n:f.name,u});v.onerror=rej;v.src=u}else{const im=new Image();im.onload=()=>res({el:im,n:f.name,u});im.onerror=rej;im.src=u}})}
+function dropAll(){vs().forEach(v=>{v.pause();v.remove()});ms.forEach(m=>{URL.revokeObjectURL(m.u);if(m.g)m.g.disconnect()});ms=[]}
+async function loadMedia(fs,add){fs=[...fs];if(!fs.length)return;msg('Loading…');
+ try{const a=await Promise.all(fs.map(mk)),first=!add||!ms.length;if(!add)dropAll();ms=ms.concat(a);const e=ms[0].el;if(first)alloc(e.videoWidth||e.naturalWidth||e.width,e.videoHeight||e.naturalHeight||e.height);
+  a.forEach(m=>{m.b=grabOne(m);m.p=m.b;m.fx=newFX();m.am=true;if(m.v){try{m.g=hook(m.v)}catch(x){}if(!paused)m.v.play().catch(()=>{})}});
+  if(first){src.set(ms[0].b);compose();cur=src.slice()}if(a.some(m=>m.v)){setP('feed',Math.max(P.feed,30));lfc.feed=P.feed}
+  tlUI();render(false);msg(a.length+' file(s) loaded'+(a.some(m=>m.v)?'. Press Play.':'.'))}catch(x){msg('Could not read one of those files.')}}
+function tlUI(){const el=$('tl');el.innerHTML='';ms.forEach((m,i)=>{const c=document.createElement('div');c.className='clip';c.draggable=true;const nm=document.createElement('span');nm.textContent=(i+1)+'. '+m.n;nm.style.cssText='min-width:0;overflow:hidden;text-overflow:ellipsis';const xb=document.createElement('b');xb.textContent='✕';xb.title='Remove this media';xb.onclick=e=>{e.stopPropagation();rmMedia(i)};c.append(nm,xb);c.title='Drag to reorder. Click to jump (timeline) or solo.';c.onclick=()=>{if($('ilmode').value=='tl')tlT=i*P.clip;else $('solo').value=String(i)};
+ c.ondragstart=e=>e.dataTransfer.setData('text',i);c.ondragover=e=>e.preventDefault();c.ondrop=e=>{e.preventDefault();const j=+e.dataTransfer.getData('text');if(j!==i&&j>=0){ms.splice(i,0,ms.splice(j,1)[0]);tlUI()}};el.appendChild(c)});popSel();aUI()}
+function rmMedia(i){const m=ms[i];if(!m)return;if(m.v){m.v.pause();m.v.remove()}if(m.g)m.g.disconnect();if(m.u)URL.revokeObjectURL(m.u);ms.splice(i,1);lay=null;
+ if(!ms.length){addDemo();msg('Removed '+m.n+'. Back to the demo picture.');return}
+ tlUI();if(needG())grabV();else src.set(ms[0].p);render(false);msg('Removed '+m.n)}
+$('load').onclick=()=>{$('file').dataset.add='';$('file').click()};$('add').onclick=()=>{$('file').dataset.add='1';$('file').click()};
+$('file').onchange=e=>{loadMedia(e.target.files,!!e.target.dataset.add);e.target.value=''};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)loadMedia(e.dataTransfer.files,false)});
+function pt(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt(e);if(paintMode){painting=true;paintAt();return}down=true};cv.onpointermove=e=>{if(painting){pt(e);paintAt()}else if(down)pt(e)};cv.onpointerup=cv.onpointercancel=()=>{down=false;painting=false};
+
+/* ---------- modulators ---------- */
+const restore=k=>{if(k&&lfc[k]!=null)setP(k,lfc[k])};
+function addMod(o2){const M=Object.assign({t:'',s:'sine',r:20,d:50},o2),el=document.createElement('div'),
+ op=(a,v)=>a.map(([x,y])=>'<option value="'+x+'"'+(x==v?' selected':'')+'>'+y+'</option>').join('');
+ el.className='mod';el.innerHTML='<div class="r2"><select>'+op([['','target…'],...Object.keys(D).map(k=>[k,k])],M.t)+'</select><select>'+op([['sine','LFO sine'],['tri','LFO triangle'],['saw','LFO saw'],['sq','LFO square'],['rnd','LFO random'],['bass','Audio bass'],['mid','Audio mid'],['treble','Audio treble'],['level','Audio level']],M.s)+'</select><button>✕</button></div><div class="s"><span class="lb">Rate'+Qm('LFO speed. Ignored by audio sources.')+'</span><input type="range" min="1" max="100" value="'+M.r+'"></div><div class="s"><span class="lb">Depth'+Qm('How far the slider is pushed. For audio, 100 lets the loudest sound sweep the whole slider range.')+'</span><input type="range" min="0" max="100" value="'+M.d+'"></div>';
+ const [a,b]=el.querySelectorAll('select'),[r,d]=el.querySelectorAll('input'),x=el.querySelector('button');M.x=x;
+ a.onchange=()=>{restore(M.t);M.t=a.value};b.onchange=()=>M.s=b.value;r.oninput=()=>M.r=+r.value;d.oninput=()=>M.d=+d.value;
+ x.onclick=()=>{restore(M.t);mods.splice(mods.indexOf(M),1);el.remove()};mods.push(M);$('mods').appendChild(el)}
+$('addmod').onclick=()=>addMod();
+function lfo(){const md={};mods.forEach(M=>{if(!M.t||M.d<=0)return;const d=D[M.t],au=lv[M.s]!==undefined,cy=fr/60*M.r/10,ph=cy%1;
+ const v=au?Math.min(1,lv[M.s]*1.8):M.s=='sine'?Math.sin(6.2832*ph):M.s=='tri'?(ph<.5?4*ph-1:3-4*ph):M.s=='saw'?2*ph-1:M.s=='sq'?(ph<.5?1:-1):Math.sin(Math.floor(cy)*127.1);
+ md[M.t]=(md[M.t]||0)+v*M.d/100*(d.hi-d.lo)/(au?1:2)});
+ for(const k in md){const c=lfc[k]??=P[k];setP(k,c+md[k])}}
+
+/* ---------- datamosh / corruption ---------- */
+function mosh(){const n=src.length,L=new Uint16Array(n);for(let i=0;i<n;i++)L[i]=lum(src[i]);
+ if(pl&&pl.length==n){const B=16,nc=cur.slice(),sc=P.mosh/50;
+  for(let by=0;by+B<=H;by+=B)for(let bx=0;bx+B<=W;bx+=B){let bd=1e9,bdx=0,bdy=0;
+   for(let dy=-8;dy<=8;dy+=2)for(let dx=-8;dx<=8;dx+=2){let s=0;
+    for(let y=0;y<B;y+=3)for(let x=0;x<B;x+=3){const sy=by+y+dy,sx=bx+x+dx;if(sy<0||sy>=H||sx<0||sx>=W){s+=765;continue}s+=Math.abs(pl[(by+y)*W+bx+x]-L[sy*W+sx])}
+    if(s<bd||(s==bd&&Math.abs(dx)+Math.abs(dy)<Math.abs(bdx)+Math.abs(bdy))){bd=s;bdx=dx;bdy=dy}}
+   const vx=Math.round(bdx*sc),vy=Math.round(bdy*sc);
+   for(let y=0;y<B;y++)for(let x=0;x<B;x++)nc[(by+y)*W+bx+x]=cur[clamp(by+y-vy,0,H-1)*W+clamp(bx+x-vx,0,W-1)]}
+  cur=nc}
+ pl=L}
+const fixA=a=>{for(let i=0;i<a.length;i++)a[i]|=0xff000000};
+function hit(d,skip,mode){const span=d.length-skip-1;if(span<2)return;
+ for(let k=0;k<nb();k++){const i=skip+(Math.random()*span|0);
+  switch(mode){case'noise':d[i]=Math.random()*256;break;
+   case'swap':{const j=skip+(Math.random()*span|0),q=d[i];d[i]=d[j];d[j]=q;break}
+   case'smear':{const n=4+(Math.random()*60|0);d.copyWithin(i+n,i,i+n);break}
+   case'zero':d[i]=0;break;case'bitflip':d[i]^=1<<(Math.random()*8|0);break;case'add':d[i]+=1+(Math.random()*255|0);break;
+   case'reverse':{const n=4+(Math.random()*40|0);d.subarray(i,i+n).reverse();break}
+   case'echo':{const n=1+(Math.random()*400|0);for(let j=i+n;j<Math.min(d.length,i+n+64);j++)d[j]=(d[j]+d[j-n])>>1;break}}}}
+function corrupt(fb,sync){const g0=gen,mt=$('fmt').value=='webp'?'image/webp':'image/jpeg',url=cv.toDataURL(mt,.7),b=atob(url.slice(url.indexOf(',')+1)),d=new Uint8Array(b.length);
+ for(let i=0;i<d.length;i++)d[i]=b.charCodeAt(i);hit(d,Math.min(700,d.length>>1),$('mode').value);
+ return new Promise(res=>{const u=URL.createObjectURL(new Blob([d],{type:mt})),im=new Image();
+  im.onload=()=>{if(g0==gen){cimg=im;if(sync||fb){ctx.drawImage(im,0,0);if(fb)cur=new Uint32Array(ctx.getImageData(0,0,W,H).data.buffer.slice(0))}}URL.revokeObjectURL(u);busy=false;res()};
+  im.onerror=()=>{URL.revokeObjectURL(u);busy=false;res()};im.src=u})}
+
+/* ---------- simulation + render ---------- */
+function sim(){
+ autoStep();fadeStep();lfo();if(needG())grabV();if(P.mosh>0&&ms.some(x=>x.v))mosh();if(P.oflow>0&&ms.some(x=>x.v))flowStep();
+ hist.push(cur.slice());if(hist.length>40)hist.shift();
+ t+=.016;fr++;if(gl>0)gl--;
+ const m=P.melt/100,hold=Math.max((P.hold/100)**2,ms.some(x=>x.v)?(P.feed/100)**2:0);
+ if(m>0||down){const n=new Uint32Array(cur.length),dm=$('mdir').value,vt=dm=='d'||dm=='u',sg=dm=='d'||dm=='r'?1:-1,NL=vt?W:H,LN=vt?H:W,st=vt?W:1,ls=vt?1:W,pm=vt?mx:my,pp=vt?my:mx;
+  for(let l=0;l<NL;l++){
+   const v=(Math.sin(l*.07+t*.6)+Math.sin(l*.13-t*.9)+Math.sin(l*.31+t*.3)+3)/6,d=Math.floor(m*v*v*14),base=l*ls;
+   let b=0;if(down){const a=Math.abs(l-pm);if(a<60)b=Math.floor((1-a/60)*22)}
+   for(let p=0;p<LN;p++){const k=((sg>0?p>pp:p<pp)?d+b:d)*sg;let q=p-k;q=q<0?0:q>=LN?LN-1:q;n[base+p*st]=cur[base+q*st]}}
+  cur=n}
+ if(P.disp>0){const n=new Uint32Array(cur.length),k=P.disp/100*24/382,ax=$('dax').value;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,l=(lum(src[i])-382)*k;n[i]=cur[clamp(y+(ax=='h'?0:l|0),0,H-1)*W+clamp(x+(ax=='v'?0:l|0),0,W-1)]}
+  cur=n}
+ if(P.oflow>0&&flowV)advect();
+ if(hold>0)for(let i=0;i<cur.length;i++)if(Math.random()<hold)cur[i]=src[i];
+ if(nb()>0&&$('fmt').value=='raw'&&$('fb').checked){hit(new Uint8Array(cur.buffer),0,$('mode').value);fixA(cur)}
+}
+function fxApply(d,a,F){const s=F.shift;
+ if(s){for(let y=0;y<H;y++){const r=y*W;for(let x=0;x<W;x++){const p=a[r+x],xr=x+s<W?x+s:W-1,xb=x-s>0?x-s:0;d[r+x]=(p&0xff00ff00)|(a[r+xr]&255)|(a[r+xb]&0xff0000)}}}else if(d!==a)d.set(a);
+ if(F.sort>0){const key=KEYS[$('skey').value],T=F.thr*7.65,dir=$('sdir').value,vert=dir=='d'||dir=='u',rev=dir=='l'||dir=='u',
+  L=vert?H:W,st=vert?W:1,cnt=Math.floor(F.sort/100*(vert?W:H)*.5),cmp=rev?(x,y)=>key(y)-key(x):(x,y)=>key(x)-key(y);
+  for(let k=0;k<cnt;k++){const base=vert?(Math.random()*W|0):((Math.random()*H|0)*W);let i=0;
+   while(i<L){while(i<L&&key(d[base+i*st])<T)i++;const s0=i;while(i<L&&key(d[base+i*st])>=T)i++;
+    if(i-s0>1){const seg=[];for(let j=s0;j<i;j++)seg.push(d[base+j*st]);seg.sort(cmp);for(let j=0;j<seg.length;j++)d[base+(s0+j)*st]=seg[j]}}}}
+ if(F.crush||F.xor){const mk=(0xff<<F.crush)&255,mask=(0xff000000|mk<<16|mk<<8|mk)>>>0,xv=(F.xor&255)*0x010101;for(let i=0;i<d.length;i++)d[i]=((d[i]&mask)^xv)>>>0}
+ if(F.pal>0){const pa=PALS[$('pal').value],pm=F.pal/100,dd=F.dith/100*64,bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(pm<1&&Math.random()>pm)continue;const p=d[i],bv=(bay[(y&3)*4+(x&3)]-7.5)*dd/8,r=(p&255)+bv,gg=((p>>8)&255)+bv,b=((p>>16)&255)+bv;let bd=1e9,bc=0;
+   for(let j=0;j<pa.length;j++){const c=pa[j],e=(r-c[0])**2+(gg-c[1])**2+(b-c[2])**2;if(e<bd){bd=e;bc=j}}
+   const c=pa[bc];d[i]=(0xff000000|c[2]<<16|c[1]<<8|c[0])>>>0}}}
+async function render(fwd,force){
+ let base=cur;if(P.slit&&hist.length>1){base=cur.slice();for(let y=0;y<H;y++){const f=Math.min(hist.length,Math.floor(y/H*P.slit));if(f>0)base.set(hist[hist.length-f].subarray(y*W,y*W+W),y*W)}}
+ fxApply(o,base,P);
+ const fb=$('fb').checked,raw=$('fmt').value=='raw';
+ if(fwd&&raw&&!fb&&nb()>0){hit(new Uint8Array(o.buffer),0,$('mode').value);fixA(o)}
+ ctx.putImageData(out,0,0);if(paintMode)drawMaskOverlay();
+ if(fwd&&nb()>0&&!raw){
+  if(ruby){if(!fb&&cimg)ctx.drawImage(cimg,0,0);if(!busy&&(force||performance.now()-last>140)){busy=true;last=performance.now();corrupt(fb,false)}}
+  else await corrupt(fb,true)}
+ if(fwd&&(mr||recF)){const e=xc();if(recF){fcap.push(new Promise(r=>e.toBlob(r,'image/png')));if(fcap.length>=1200)stopF()}}
+}
+async function loop(){const t0=performance.now();
+ try{if(!paused){const dt=Math.min(.25,(t0-lt)/1000);tlT+=dt;aT+=dt}lt=t0;
+  if(ms.length>1&&$('ilmode').value=='tl'){const s=tlState();[...$('tl').children].forEach((c,i)=>c.classList.toggle('on',i==s.a))}
+  setGains();
+  if(!paused){tickAudio();
+   if(swapA){const sv=cur;cur=swapA;swapA=null;await render(true);cur=sv}
+   else{sim();if(Math.random()<P.fswap/100){const A=cur.slice();sim();swapA=A}await render(true)}}
+  else if(stepN){stepN=0;tlT+=1/(+$('fps').value||30);aT+=1/(+$('fps').value||30);tickAudio();const vv=vs();
+   if(vv.length){vv[0].onseeked=()=>{vv[0].onseeked=null;sim();render(true,true)};vv.forEach(v=>{const n=v.currentTime+1/30;v.currentTime=n>=v.duration?0:n})}else{sim();await render(true,true)}}
+  else if(backN){backN=0;if(hist.length){cur=hist.pop();fr--;t-=.016;vs().forEach(v=>v.currentTime=Math.max(0,v.currentTime-1/30));await render(false)}}
+ }catch(e){console.error(e)}
+ $('info').textContent='frame '+fr+' · '+((performance.now()-t0)|0)+' ms'+(paused?' · paused':'')+(mr?' · ● REC '+((performance.now()-rt)/1000|0)+'s':'')+(recF?' · ● '+fcap.length+' frames':'')+(autoRec?' · ● auto '+aT.toFixed(1)+'s':autoPlay?' · ▶ auto':'');
+ if(ruby)requestAnimationFrame(loop);else setTimeout(loop,Math.max(0,1000/(+$('fps').value||30)-(performance.now()-t0)))}
+const setPause=p=>{paused=p;$('play').textContent=p?'Play':'Pause';vs().forEach(v=>p?v.pause():v.play().catch(()=>{}));auds.forEach(x=>p?x.a.pause():x.a.play().catch(()=>{}));if(!p&&actx&&actx.state=='suspended')actx.resume()};
+$('play').onclick=()=>setPause(!paused);$('fwd').onclick=()=>{setPause(true);stepN=1};$('back').onclick=()=>{setPause(true);backN=1};
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg=='SELECT'||tg=='INPUT'||tg=='TEXTAREA')return;
+ kb=(kb+e.key.toLowerCase()).slice(-4);if(kb=='ruby'){ruby=!ruby;msg(ruby?'Ruby mode on 💎':'Ruby mode off')}
+ if(e.key==' '){e.preventDefault();setPause(!paused)}else if(e.key=='ArrowRight'){setPause(true);stepN=1}else if(e.key=='ArrowLeft'){setPause(true);backN=1}else if(e.shiftKey&&/^Digit[1-8]$/.test(e.code)){recall(+e.code.slice(5)-1)}else if(/^[0-9]$/.test(e.key)){const i=+e.key;$('solo').value=i==0||!ms[i-1]?'':String(i-1)}else if(e.key=='s'||e.key=='S')shot()});
+
+/* ---------- presets ---------- */
+const BUILTIN={'Slow drip':{melt:70,hold:3,shift:6},'Harsh corrupt':{melt:30,hold:8,shift:20,bytes:30,xor:40,crush:2},'Pixel storm':{melt:10,hold:10,sort:80,thr:30,shift:10,bytes:6},'RGB bleed':{melt:50,hold:6,shift:45,slit:12},'Palette melt':{melt:45,hold:6,pal:100,dith:50},'Datamosh (video)':{melt:0,hold:0,feed:0,mosh:100,bytes:2}};
+const LS='starry.mediamelter.presets';try{const o0=localStorage.getItem('starry.meltbender.presets');if(o0&&!localStorage.getItem(LS))localStorage.setItem(LS,o0)}catch(e){}
+const ld=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}};
+function plist(){const s=$('pre');s.innerHTML='';s.add(new Option('Presets…',''));Object.keys(BUILTIN).forEach(n=>s.add(new Option(n,'b:'+n)));Object.keys(ld()).forEach(n=>s.add(new Option('★ '+n,'u:'+n)))}
+const zero=all=>{for(const k in D){if(!all&&NR.includes(k))continue;setP(k,D[k].lo);lfc[k]=P[k]}};
+function apply(p,full){zero(full);for(const k in p.P||p)if(D[k]){setP(k,(p.P||p)[k]);lfc[k]=P[k]}
+ if(p.S)for(const i in p.S)if($(i))$(i).value=p.S[i];if('fb' in p)$('fb').checked=p.fb;
+ if(p.M){[...mods].forEach(M=>M.x.click());p.M.forEach(addMod)}}
+$('pre').onchange=e=>{const v=e.target.value;if(!v)return;const n=v.slice(2),p=v[0]=='b'?BUILTIN[n]:ld()[n];if(p){apply(p,false);msg('Preset: '+n)}};
+$('psave').onclick=()=>{const n=$('pname').value.trim();if(!n){msg('Type a preset name first.');return}
+ try{const a=ld();a[n]={P:{...P},S:Object.fromEntries(SEL.map(i=>[i,$(i).value])),fb:$('fb').checked,M:mods.map(({t,s,r,d})=>({t,s,r,d}))};localStorage.setItem(LS,JSON.stringify(a));plist();$('pre').value='u:'+n;msg('Saved preset "'+n+'".')}catch(e){msg('Could not save in this browser.')}};
+$('pdel').onclick=()=>{const v=$('pre').value;if(v[0]!='u'){msg('Select one of your own presets first.');return}try{const a=ld();delete a[v.slice(2)];localStorage.setItem(LS,JSON.stringify(a));plist();msg('Deleted.')}catch(e){}};
+$('zero').onclick=()=>{zero(true);msg('All values zeroed.')};
+$('rnd').onclick=()=>{for(const k in D){if(D[k].lk.checked||NR.includes(k))continue;const d=D[k];setP(k,d.lo+Math.random()*(d.hi-d.lo)*(['bytes','xor','mosh','fswap','disp'].includes(k)?.4:1));lfc[k]=P[k]}};
+$('reset').onclick=()=>{gen++;tlT=0;aT=0;swapA=null;const vv=vs();vv.forEach(v=>v.currentTime=0);auds.forEach(x=>x.a.currentTime=0);
+ const go=()=>{if(needG())grabV();else if(ms.length)src.set(ms[0].p);cur=src.slice();cimg=null;hist=[];fr=0;t=0;render(false)};go();
+ if(vv.length)vv[0].onseeked=()=>{vv[0].onseeked=null;go()}};
+
+/* ---------- export ---------- */
+function xc(){const sc=+$('scale').value;if(sc==1)return cv;if(ex.width!=W*sc||ex.height!=H*sc){ex.width=W*sc;ex.height=H*sc}const k=ex.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(cv,0,0,ex.width,ex.height);return ex}
+async function save(name,data){if(!dl){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);msg('Saved '+name);return}try{const r=await dl.save({filename:name,data});msg((r.status=='saved'?'Saved ':'Sent ')+name)}catch(e){msg(e&&e.code=='declined'?'Save cancelled.':'Save failed: '+((e&&e.code)||e))}}
+const num=()=>String(++sn).padStart(3,'0');
+async function shot(){const f=$('fmt2').value,mt={png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[f],bl=await new Promise(r=>xc().toBlob(r,mt,.95));if(bl)save('mediamelter_'+num()+'.'+f,bl)}
+$('shot').onclick=shot;
+function startRec(){if(!window.MediaRecorder){msg('Video recording is not supported in this browser.');return null}
+ ensureAudio();if(actx.state=='suspended')actx.resume();const c=xc(),st=new MediaStream([...c.captureStream(ruby?30:(+$('fps').value||30)).getVideoTracks(),...dest.stream.getAudioTracks()]),
+ types=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'],mt=types.find(x=>MediaRecorder.isTypeSupported(x));
+ if(!mt){msg('No supported video format.');return null}
+ const ch=[],m=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:12e6,audioBitsPerSecond:192e3});m.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ m.onstop=()=>save('mediamelter_'+num()+'.'+(mt.includes('mp4')?'mp4':'webm'),new Blob(ch,{type:mt}));m.start(250);rt=performance.now();if(autoPlay)aT=0;return m}
+$('rec').onclick=()=>{if(mr){const m=mr;mr=null;m.stop();$('rec').textContent='Record video';return}const m=startRec();if(m){mr=m;$('rec').textContent='Stop & save video';msg('Recording with audio. Keep this tab in front for smooth capture.')}};
+$('reca').onclick=()=>{const on=auds.filter(x=>x.on);if(!on.length){msg('Load and tick at least one audio file first.');return}if(mr)return;const m=startRec();if(!m)return;mr=m;$('rec').textContent='Stop & save video';on.forEach(x=>x.a.currentTime=0);
+ const done=()=>{if(on.every(x=>x.a.ended)){if(mr){const y=mr;mr=null;y.stop();$('rec').textContent='Record video'}setPause(true);msg('Audio finished, video saved.')}};on.forEach(x=>x.a.onended=done);setPause(false);msg('Recording until the audio ends.')};
+const crcT=(()=>{const a=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;a[n]=c>>>0}return a})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return ~c>>>0};
+function zip(files){const parts=[],cd=[],enc=new TextEncoder();let off=0,cs=0;
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),n=f.data.length,h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,n,true);h.setUint32(22,n,true);h.setUint16(26,nm.length,true);parts.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,n,true);c.setUint32(24,n,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cd.push(c.buffer,nm);off+=30+nm.length+n;cs+=46+nm.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...parts,...cd,e.buffer],{type:'application/zip'})}
+async function stopF(){if(!recF)return;recF=false;$('recf').textContent='Record frames (zip)';const list=fcap;fcap=[];if(!list.length){msg('No frames captured.');return}
+ msg('Building zip of '+list.length+' frames…');const bl=await Promise.all(list),files=[];for(let i=0;i<bl.length;i++)files.push({name:'frame_'+String(i+1).padStart(4,'0')+'.png',data:new Uint8Array(await bl[i].arrayBuffer())});save('mediamelter_frames_'+num()+'.zip',zip(files))}
+$('recf').onclick=()=>{if(recF){stopF();return}fcap=[];recF=true;$('recf').textContent='Stop & save zip';msg('Capturing one PNG per frame.')};
+
+/* ---------- MIDI ---------- */
+$('midi').onclick=()=>{learning=!learning;$('midi').textContent=learning?'MIDI: click slider, move knob':'MIDI learn';
+ if(!midiOn&&learning){midiOn=true;if(!navigator.requestMIDIAccess){midiOn=false;msg('MIDI is not supported here.');return}
+  navigator.requestMIDIAccess().then(a=>{const h=e=>{const[s,c,v]=e.data;if((s&240)==192){recall(c);return}if((s&240)==144&&v>0&&c>=60&&c<68){recall(c-60);return}if((s&240)!=176)return;if(learning&&learnK){mm[c]=learnK;msg('CC '+c+' → '+learnK);learnK=null}
+   const k=mm[c];if(k){const d=D[k];setP(k,d.lo+v/127*(d.hi-d.lo));lfc[k]=P[k];if(autoRec)arec(k)}};const bind=()=>a.inputs.forEach(i=>i.onmidimessage=h);bind();a.onstatechange=bind;msg('MIDI ready: '+a.inputs.size+' input(s).')}).catch(()=>{midiOn=false;msg('MIDI access was blocked.')})}};
+
+/* ---------- starry background ---------- */
+(function(){const NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.id='bg';s.setAttribute('viewBox','0 0 1000 1000');s.setAttribute('preserveAspectRatio','xMidYMid slice');s.setAttribute('aria-hidden','true');
+ let z=7;const R=()=>(z=z*16807%2147483647)/2147483647;
+ for(let i=0;i<80;i++){const x=R()*1000,y=R()*1000,pent=i%5==0,r=pent?16+R()*26:4+R()*11,n=pent?5:10,rot=(R()-.5)*.8,c=R()*3|0;let pts='';
+  for(let k=0;k<n;k++){const a=(pent?Math.PI/2:-Math.PI/2)+rot+k*(pent?4*Math.PI/5:Math.PI/5),q=pent?r:(k%2?r*.4:r);pts+=(x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)+' '}
+  const e=document.createElementNS(NS,'polygon');e.setAttribute('points',pts);e.setAttribute('class',(pent?'p c':'s c')+c);if(!pent)e.style.animationDelay=(R()*5).toFixed(1)+'s';s.appendChild(e)}
+ document.body.prepend(s)})();
+
+/* ---------- start ---------- */
+plist();
+function addDemo(){const dm=demo();alloc(480,360);const b0=grabOne({el:dm});ms=[{el:dm,n:'demo',u:'',b:b0,p:b0,fx:newFX(),am:true}];src.set(b0);cur=src.slice();tlUI();render(false)}
+addDemo();
+const enableEx=()=>document.querySelectorAll('#rec,#recf,#reca,#shot').forEach(b=>b.disabled=false);
+if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x;enableEx()}).catch(enableEx);else enableEx();
+sUI();loop();
+</script></body></html>
