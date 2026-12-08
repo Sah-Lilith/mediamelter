@@ -7,7 +7,7 @@
 i used AI only as a coding assistant while drafting this tool’s source code. the tool doesn’t use generative image models and doesn’t make artwork. any art you make with it is yours.
 
 i think AI should be a tool for artists, not a stand-in for them. to paraphrase Susan Sontag: art is a form of consciousness, a way of pushing into the frontiers of experience and bringing something back.
-that takes feeling, lived experience, culture, risk, and accountability. A computer can’t feel, so it shouldn’t be in charge of making art. AI can help build the tools but the art has to come from the people.
+that takes feeling, lived experience, culture, risk, and accountability. a computer can’t feel, so it shouldn’t be in charge of making art. AI can help build the tools but the art has to come from the people.
 
 # **✦ Starry Stuff ✦**
 Real-time glitch art and databending/datamoshing tool that runs entirely in your browser. Load images, videos and audio, melt, sort, displace and corrupt them, mix several sources together, react to music, and export stills, frame sequences or video with audio.
@@ -16,15 +16,13 @@ Real-time glitch art and databending/datamoshing tool that runs entirely in your
 
 ## Desktop app
 
-The desktop app wraps the same `index.html` in Electron. It works offline, has no network access (a strict content policy blocks it), keeps recording smooth when the window is behind others, and saves exports through the normal save dialog.
+The desktop app wraps the same `index.html` in Electron. It works offline and has no network access.
 
 ```
 npm install
 npm start          # run it
 npm run dist       # build an installer for your own OS into dist/
 ```
-
-**Installers for every OS, built by GitHub:** open the **Actions** tab, choose **Build desktop app → Run workflow**, then download the files from the finished run. Pushing a tag such as `v0.1.0` (`git tag v0.1.0 && git push origin v0.1.0`) also attaches the installers to a GitHub Release.
 
 The builds are unsigned. On Windows choose **More info → Run anyway** at the SmartScreen prompt. On macOS right-click the app and choose **Open** the first time.
 
@@ -44,7 +42,7 @@ Everything happens locally in your browser. Loaded media is never uploaded, and 
 ## What it does
 
 - **Melt**: directional drip, optical-flow melt (video), luminance displacement, re-inject and live video feed.
-- **Color**: RGB split, bit crush, XOR, palette quantizing with dither (includes the Starry Stuff palette).
+- **Color**: RGB split, bit crush, XOR, palette quantizing with dither.
 - **Pixel sort**: by luma, red, green or blue, in four directions.
 - **Corruption**: JPEG, WebP or raw-pixel byte damage with eight damage types.
 - **Time**: datamosh, slit-scan, random frame swap, frame stepping.
@@ -59,7 +57,7 @@ Everything happens locally in your browser. Loaded media is never uploaded, and 
 
 ## MIDI
 
-Uses the Web MIDI API (Chrome and Edge). Click **MIDI learn**, click a slider, then move a knob that sends a CC. Scenes recall with program change 0-7 or notes C4-G4. To drive it from VCV Rack, route Rack's CV-CC module to a virtual MIDI port (loopMIDI on Windows, IAC Driver on macOS).
+Uses the Web MIDI API (Chrome and Edge). Click **MIDI learn**, click a slider, then move a knob that sends a CC. Scenes recall with program change 0-7 or notes C4-G4.
 
 ## Browser notes
 
