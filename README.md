@@ -41,14 +41,16 @@ Everything happens locally in your browser. Loaded media is never uploaded, and 
 
 ## What it does
 
+- **GPU rendering**: the effects run on the graphics card at a working width of up to 1920 px (set under Export).
 - **Melt**: directional drip, optical-flow melt (video), luminance displacement, re-inject and live video feed.
 - **Color**: RGB split, bit crush, XOR, palette quantizing with dither.
-- **Pixel sort**: by luma, red, green or blue, in four directions.
+- **Retro**: VHS (wobble, tracking bands, colour bleed, grain) and CRT (curvature, scanlines, phosphor, vignette).
+- **Pixel sort**: by luma, red, green, blue, hue, saturation, brightest channel or chroma, in eight directions including diagonals.
 - **Corruption**: JPEG, WebP or raw-pixel byte damage with eight damage types.
-- **Time**: datamosh, slit-scan, random frame swap, frame stepping.
-- **Several sources**: interlace, random square and rectangle chunks, or a draggable timeline with glitchy transitions. Combine amount, chance and hold, a primary source, per-source effects and masks (luminance or painted).
+- **Time**: motion-based mosh, slit-scan, random frame swap, stutter and loop, frame stepping.
+- **Several sources**: interlace, random square and rectangle chunks, a random-frames-of-itself mode, or a draggable timeline with glitchy transitions. Combine amount, chance and hold, a primary source, per-source effects and masks (luminance or painted).
 - **Audio**: multiple audio sources, audio-reactive modulators, record to the end of an audio file.
-- **Control**: multiple LFOs, MIDI CC learn, presets, scenes (keyboard or MIDI recall), parameter automation, lockable randomize.
+- **Control**: multiple LFOs, MIDI CC learn, presets, scenes (keyboard or MIDI recall), parameter automation, project files, lockable randomize.
 - **Export**: stills, PNG frame zips, and video with the original audio. Frame rate option.
 
 ## Keys
