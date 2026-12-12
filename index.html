@@ -32,9 +32,11 @@ button:hover,select:hover{border-color:var(--g)}button:disabled{opacity:.4;curso
 @keyframes tw{50%{opacity:.07}}@media(prefers-reduced-motion:reduce){#bg .s{animation:none}}
 .lk{width:22px;height:22px;padding:0;border-radius:6px;font-size:12px;line-height:1;opacity:.5;background:#000}.lk.on{opacity:1;border-color:var(--m);background:rgba(242,83,242,.22)}
 button.on{border-color:var(--m);background:rgba(242,83,242,.22)}.scb{min-width:30px;padding:4px 0;border-radius:8px}.scb.on{border-color:var(--g);color:var(--g);background:#000}
+#cw{position:relative}#selov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border:0;border-radius:16px;background:transparent}
+.sw{position:relative;display:inline-flex}.sw input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--ln);border-radius:6px;background:#000;cursor:pointer}.sw b{position:absolute;top:-7px;right:-5px;font-size:10px;cursor:pointer;color:var(--mut)}
 </style></head><body>
 <main>
-<div id="C"><canvas id="c" width="480" height="360"></canvas>
+<div id="C"><div id="cw"><canvas id="c" width="480" height="360"></canvas><canvas id="selov" width="480" height="360"></canvas></div>
 <div class="row" id="tr"><button id="back">◀ Step</button><button id="play">Play</button><button id="fwd">Step ▶</button><span id="info"></span></div>
 <div class="row" id="tl"></div>
 <p class="hint">Space play/pause · ← → step · S save still · drag on the image to drip · drop files to load</p><div id="msg"></div></div>
@@ -45,7 +47,7 @@ button.on{border-color:var(--m);background:rgba(242,83,242,.22)}.scb{min-width:3
 const $=id=>document.getElementById(id),cv=$('c'),GX=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true,premultipliedAlpha:false}),ex=document.createElement('canvas'),vc=document.createElement('canvas'),vctx=vc.getContext('2d',{willReadFrequently:true});
 let W=480,H=360,src,cur,out,o,t=0,fr=0,mx=-1e4,my=-1e4,down=false,paused=true,stepN=0,backN=0,hist=[],gen=0,ruby=false,swapA=null,tlT=0,lt=0,ms=[],pl=null,cimg=null,busy=false,last=0,dl=null,mr=null,rt=0,recF=false,fcap=[],sn=0,actx,dest,mixN,ana,adat,auds=[],learning=false,learnK=null,kb='',midiOn=false;
 let paintMode=false,painting=false,maskBuf=null,autoRec=false,autoPlay=false,aT=0,autoLen=0,auto={},storeMode=false,xf=null,gl=0,scenes=[];
-const lv={bass:0,mid:0,treble:0,level:0},P={},D={},lfc={},mods=[],mm={},SEL=[],NR=['clip','trans','ilace','feed','cchance','chold','camt','sfade','brush','sage','slen','sreps','selfmix'];
+const lv={bass:0,mid:0,treble:0,level:0},P={},D={},lfc={},mods=[],mm={},SEL=[],NR=['clip','trans','ilace','feed','cchance','chold','camt','sfade','brush','sage','slen','sreps','selfmix','feather','tol','dmq','dmcut','dmsm','dmsl','dmref','dmmix','xblk','xchance','xkeep'];
 const msg=s=>$('msg').textContent=s,lum=p=>(p&255)+((p>>8)&255)+((p>>16)&255),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const KEYS={l:lum,r:p=>(p&255)*3,g:p=>((p>>8)&255)*3,b:p=>((p>>16)&255)*3};
 const hx=s=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
@@ -82,19 +84,24 @@ const FXU={};
 [['shift','RGB split',0,60,'Moves red and blue sideways on this source only.'],['crush','Bit crush',0,6,'Low colour bits dropped on this source.'],['xor','XOR',0,255,'XOR value for this source colours.'],['pal','Palette mix',0,100,'Palette snapping on this source, using the selected palette.'],['dith','Dither',0,100,'Dither amount before palette snapping on this source.']].forEach(([k,l,lo,hi,h])=>{
  const r=document.createElement('div');r.className='r';r.innerHTML='<span></span><span class="lb">'+l+Qm(h)+'</span><input type="range" min="'+lo+'" max="'+hi+'" value="0"><input type="number" class="n" min="'+lo+'" max="'+hi+'" value="0">';
  const [,,rg,nm]=[...r.children],set=v=>{const m=ms[+$('medsel').value];v=clamp(Math.round(+v||0),lo,hi);if(m)m.fx[k]=v;rg.value=nm.value=v};rg.oninput=()=>set(rg.value);nm.onchange=()=>set(nm.value);FXU[k]={rg,nm};g.appendChild(r)});
-sel(g,'mask','Mask',[['off','No mask'],['lum','Bright areas'],['lumi','Dark areas'],['paint','Painted']],'Limits the effects on this source to part of its picture. Bright or dark areas follow the source brightness. Painted uses the brush below. Outside the mask the source stays untouched.','off');
-SEL.splice(SEL.indexOf('mask'),1);
-brow(g,[['mpaint','Paint mask','Toggle painting on the picture for the source chosen in Editing. Drag to paint, tick Erase to remove. While on, dragging no longer pours melt.'],['mclear','Clear mask','Erase the painted mask of this source.']]);
-chk(g,'merase','Erase','Paint removes the mask instead of adding to it.',false);
-slider(g,['brush','Brush size',2,80,24,'Radius of the mask brush in pixels.']);
-$('mask').onchange=()=>{const m=ms[+$('medsel').value];if(m)m.mask=$('mask').value};
-$('mpaint').onclick=()=>{paintMode=!paintMode;$('mpaint').classList.toggle('on',paintMode);$('mpaint').textContent=paintMode?'Painting… click to stop':'Paint mask';if(paintMode){const m=ms[+$('medsel').value];if(m){m.mask='paint';$('mask').value='paint'}}if(paused)render(false)};
-$('mclear').onclick=()=>{const m=ms[+$('medsel').value];if(m&&m.mk){m.mk.d.fill(0);upMask(m.mk)}if(paused)render(false)};
-function fxShow(){const m=ms[+$('medsel').value];for(const k in FXU){const v=m&&m.fx?m.fx[k]:0;FXU[k].rg.value=FXU[k].nm.value=v}if($('mask'))$('mask').value=m&&m.mask?m.mask:'off'}
+function fxShow(){const m=ms[+$('medsel').value];for(const k in FXU){const v=m&&m.fx?m.fx[k]:0;FXU[k].rg.value=FXU[k].nm.value=v}}
 $('medsel').onchange=fxShow;
 function popSel(){const s=$('solo'),m=$('medsel'),pm=$('prim'),sv=s.value,mv=m.value,pv=pm.value;s.innerHTML='';m.innerHTML='';pm.innerHTML='';s.add(new Option('All (combine)',''));
  ms.forEach((x,i)=>{const t=(i+1)+'. '+x.n;s.add(new Option(t,i));m.add(new Option(t,i));pm.add(new Option(t,i))});
  s.value=ms[+sv]&&sv!==''?sv:'';m.value=ms[+mv]?mv:'0';pm.value=ms[+pv]?pv:'0';fxShow()}
+g=grp(Lp,'Mask');
+chk(g,'muse','Limit effects to mask','When on, the effects only touch the selected area and everything outside shows the clean combined source. One mask is shared by all sources.',false);
+sel(g,'mtool','Tool',[['off','None (drag to drip)'],['brush','Brush'],['rect','Rectangle'],['ell','Ellipse'],['free','Freehand'],['poly','Polygon'],['wand','Contiguous']],'Selection tools work like a paint program. Rectangle and Ellipse drag out a box. Freehand follows your drag. Polygon adds a corner per click, double-click or Enter closes it, Esc cancels. Contiguous selects the connected area of similar colour where you click.','off');
+sel(g,'mmode','Mode',[['replace','Replace'],['add','Add'],['sub','Subtract']],'How a new selection combines with the existing mask. With the brush, Subtract erases.','replace');
+[['brush','Brush size',2,80,24,'Radius of the brush.'],['feather','Feather',0,40,0,'Softens the edge of new selections.'],['tol','Tolerance',0,100,25,'For Contiguous: how different a colour can be from the clicked one and still be selected.']].forEach(d=>slider(g,d));
+brow(g,[['mall','Select all','Select the whole picture.'],['minv','Invert','Swap the selected and unselected areas.'],['mclr','Clear','Empty the mask.']]);
+chk(g,'mshow','Show mask overlay','Tints the masked area magenta on the picture.',false);
+['mtool','mmode'].forEach(i=>SEL.splice(SEL.indexOf(i),1));
+$('mtool').onchange=()=>{polyPts=[];selDrag=null;drawPrev();render(false)};
+$('mshow').onchange=()=>render(false);$('muse').onchange=()=>render(false);
+$('minv').onclick=()=>{ensureMask();for(let i=0;i<GM.d.length;i++)GM.d[i]=255-GM.d[i];upMask(GM);render(false)};
+$('mall').onclick=()=>{ensureMask();GM.d.fill(255);upMask(GM);$('muse').checked=true;render(false)};
+$('mclr').onclick=()=>{ensureMask();GM.d.fill(0);upMask(GM);render(false)};
 g=grp(Lp,'Export');
 sel(g,'res','Working width',[['480','480 px'],['720','720 px'],['960','960 px'],['1280','1280 px'],['1920','1920 px']],'How many pixels wide the picture is processed. Higher is sharper but needs a stronger graphics card. Changing it restarts the melt.','960');SEL.splice(SEL.indexOf('res'),1);
 sel(g,'fps','Frame rate',[['12','12 fps'],['15','15 fps'],['24','24 fps'],['30','30 fps'],['60','60 fps']],'How many frames per second are processed, shown and recorded. Lower values look choppier on purpose and are lighter on slow machines.','30');
@@ -121,6 +128,24 @@ sel(g,'dax','Displace axis',[['h','horizontal'],['v','vertical'],['b','both']],'
 g=grp(Rp,'Color');
 [['shift','RGB split',0,60,12,'Moves the red and blue channels sideways in opposite directions.'],['crush','Bit crush',0,6,0,'Throws away low colour bits for harsh banding.'],['xor','XOR',0,255,0,'XORs every colour channel with this number for inverted, electric colours.'],['pal','Palette mix',0,100,0,'Snaps colours to the chosen palette. 100 is fully quantized, lower values only convert some pixels.'],['dith','Dither',0,100,0,'Adds an ordered dither pattern before palette snapping so gradients turn into patterns.']].forEach(d=>slider(g,d));
 sel(g,'pal','Palette',[['starry','Starry Stuff'],['mono','Mono 4'],['gb','Game Boy'],['cga','CGA'],['rgb','RGB 8']],'Colours used by Palette mix.','starry');
+const PK='starry.mediamelter.palettes';let CUST={};try{CUST=JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){}
+let palEdit=['#54f590','#ffc857','#f253f2','#000000'];
+const h2r=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],r2h=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+function palGet(){const v=$('pal').value;if(v=='edit')return palEdit.map(h2r);if(v.slice(0,2)=='c:'&&CUST[v.slice(2)])return CUST[v.slice(2)].map(h2r);return PALS[v]||PALS.starry}
+function palOpts(){const s=$('pal'),cur=s.value;s.innerHTML='';[['starry','Starry Stuff'],['mono','Mono 4'],['gb','Game Boy'],['cga','CGA'],['rgb','RGB 8']].forEach(([v,t])=>s.add(new Option(t,v)));s.add(new Option('Custom (editing)','edit'));Object.keys(CUST).forEach(n=>s.add(new Option('★ '+n,'c:'+n)));s.value=[...s.options].some(o=>o.value==cur)?cur:'starry'}
+function palUI(){const el=$('paled');el.innerHTML='';palEdit.forEach((h,i)=>{const w=document.createElement('span');w.className='sw';const c=document.createElement('input');c.type='color';c.value=h;c.oninput=()=>{palEdit[i]=c.value;$('pal').value='edit'};const x=document.createElement('b');x.textContent='✕';x.title='Remove';x.onclick=()=>{if(palEdit.length>2){palEdit.splice(i,1);palUI()}};w.append(c,x);el.appendChild(w)})}
+const palSave=()=>{try{localStorage.setItem(PK,JSON.stringify(CUST))}catch(e){}};
+g.insertAdjacentHTML('beforeend','<div id="paled" class="row"></div>');
+brow(g,[['paladd','+ Color','Add a colour to the custom palette (up to 20).'],['palfrom','From picture','Extract colours from the current picture. The number box below says how many.'],['palsave','Save palette','Save the custom palette under the name below.'],['paldel','Delete','Delete the selected saved palette.']]);
+g.insertAdjacentHTML('beforeend','<div class="s"><input id="palname" class="n" style="width:100%;text-align:left" placeholder="palette name" maxlength="30">'+Qm('Name for Save palette.')+'</div><div class="s"><input id="palhex" class="n" style="width:100%;text-align:left" placeholder="paste hex codes: #ff00aa #00ffcc">'+Qm('Paste a list of hex colour codes, then press Import hex list.')+'</div><div class="row"><button id="palimp">Import hex list</button><input id="palnum" class="n" type="number" min="2" max="20" value="8" title="Colours to extract"></div>');
+palUI();palOpts();
+$('pal').onchange=()=>{const v=$('pal').value;if(v.slice(0,2)=='c:'&&CUST[v.slice(2)]){palEdit=[...CUST[v.slice(2)]];palUI();$('palname').value=v.slice(2)}};
+$('paladd').onclick=()=>{if(palEdit.length<20){palEdit.push('#ffffff');palUI();$('pal').value='edit'}};
+$('palsave').onclick=()=>{const n=$('palname').value.trim();if(!n){msg('Type a palette name first.');return}CUST[n]=[...palEdit];palSave();palOpts();$('pal').value='c:'+n;msg('Saved palette "'+n+'".')};
+$('paldel').onclick=()=>{const v=$('pal').value;if(v.slice(0,2)!='c:'){msg('Select one of your saved palettes first.');return}delete CUST[v.slice(2)];palSave();palOpts();msg('Deleted.')};
+$('palimp').onclick=()=>{const m=($('palhex').value.match(/#?[0-9a-fA-F]{6}\b/g)||[]).slice(0,20).map(x=>x[0]=='#'?x.toLowerCase():'#'+x.toLowerCase());if(m.length<2){msg('Found fewer than 2 hex codes.');return}palEdit=m;palUI();$('pal').value='edit';msg(m.length+' colours imported.')};
+$('palfrom').onclick=()=>extractPal(+$('palnum').value||8);
+
 g=grp(Rp,'Retro');
 [['vhs','VHS',0,100,0,'Tape look: wobbling lines, moving tracking bands, colour bleed, soft detail and grain.'],['crt','CRT',0,100,0,'Old screen look: curved glass, scanlines, a phosphor stripe pattern, vignette and glow.']].forEach(d=>slider(g,d));
 g=grp(Rp,'Pixel sort');
@@ -128,13 +153,22 @@ g=grp(Rp,'Pixel sort');
 slider(g,['spass','Sort length',1,128,32,'How many compare-and-swap rounds run each frame. More rounds sort longer runs of pixels, fewer give short streaks. The sort now runs on the graphics card.']);
 sel(g,'skey','Sort key',[['l','luma'],['r','red'],['g','green'],['b','blue'],['h','hue'],['s','saturation'],['v','brightest channel'],['c','chroma']],'Which value is sorted and thresholded.','l');
 sel(g,'sdir','Sort dir',[['r','→ low to high'],['l','← high to low'],['d','↓ low to high'],['u','↑ high to low'],['dr','↘ low to high'],['ul','↖ high to low'],['dl','↙ low to high'],['ur','↗ high to low']],'Direction and order of the sort, including diagonals.','r');
+chk(g,'sfull','Sort full line','Ignores the threshold and sorts each selected line from end to end. Needs many passes, so it is heavy at high working widths.',false);
 g=grp(Rp,'Corruption');
 slider(g,['bytes','Byte hits',0,400,3,'How many bytes are damaged each frame.']);
+[['xchance','Corrupt chance',0,100,100,'Chance each frame that corruption is applied at all. Lower it to let clean frames through.'],['xkeep','Keep intact',0,100,0,'Percentage of the picture, in random blocks, that is protected from corruption. 0 corrupts everything and 100 nothing.'],['xblk','Keep block size',2,64,16,'Size of the protected blocks.']].forEach(d=>slider(g,d));
 sel(g,'fmt','Format',[['jpeg','JPEG'],['webp','WebP'],['raw','Raw pixels']],'Data that gets damaged. JPEG and WebP re-encode the frame, damage the file, and decode it again. Raw damages the pixel bytes directly with no codec, which is faster.','jpeg');
 sel(g,'mode','Damage type',[['noise','noise'],['swap','swap bytes'],['smear','smear'],['zero','zero out'],['bitflip','bit flip'],['add','add value'],['reverse','reverse chunk'],['echo','echo (Audacity style)']],'How bytes are damaged. Smear repeats chunks, echo mixes in earlier bytes like a delay effect.','noise');
 chk(g,'fb','Feed back','When on, the corrupted result becomes the next frame so damage compounds.',true);
 g=grp(Rp,'Time');
 [['mosh','Mosh (motion)',0,100,0,'Video only. A motion-based look-alike of datamosh: the picture is pushed along the motion of the video instead of refreshing. Set Re-inject and Video feed to 0 for the classic look.'],['slit','Slit-scan',0,39,0,'Each row shows an older frame, up to this many frames back.'],['fswap','Frame swap',0,100,0,'Chance per frame that the next frame is shown before the current one, like putting frame 2 before frame 1.']].forEach(d=>slider(g,d));
+g=grp(Rp,'Datamosh (true)',false);
+chk(g,'dmon','Enable','Runs the picture through a real video encoder and decoder and throws away keyframes, so the decoder keeps painting new motion onto old pictures. Best on moving sources. Needs WebCodecs, which the desktop app has.',false);
+[['dmq','Quality',1,100,50,'Bitrate of the encoder. Lower is blockier and mushier.'],['dmcut','Auto cut chance',0,100,0,'Chance each frame of an automatic cut: a keyframe is made and thrown away so the old picture keeps getting pushed around. The scale is not linear, small values are already frequent.'],['dmsm','Smear chance',0,100,0,'Chance each frame of starting a smear, where the last motion update is repeated again and again.'],['dmsl','Smear length',1,60,12,'How many frames a smear lasts.'],['dmref','Heal every',0,600,0,'Let a real keyframe through every this many frames so the picture recovers. 0 never heals.'],['dmmix','Mosh amount',0,100,100,'Blend between the plain picture and the moshed one.']].forEach(d=>slider(g,d));
+chk(g,'dmauto','Cut on clip change','In Timeline mode, cut when the next clip takes over: the classic datamosh transition.',true);
+brow(g,[['dmcutb','Cut now','Throw away a keyframe right now.'],['dmsmb','Smear now','Start a smear right now.']]);
+$('dmcutb').onclick=()=>{DM.cutReq=true};$('dmsmb').onclick=()=>{DM.smearReq=true};
+if(typeof VideoEncoder=='undefined'){$('dmon').disabled=true}
 g=grp(Rp,'Stutter & loop');
 [['stut','Stutter chance',0,100,0,'Chance per frame that the picture freezes on a few recent frames and repeats them, like a skipping tape.'],['slen','Stutter length',1,24,6,'How many recent frames are repeated. 1 is a pure freeze.'],['sreps','Repeats',1,16,3,'How many times the short loop repeats before normal playback resumes.'],['rev','Reverse chance',0,100,0,'Chance that a stutter plays its frames backwards.']].forEach(d=>slider(g,d));
 brow(g,[['loopbtn','Loop last frames','Freezes the last few frames (Stutter length) and loops them until you click again.']]);
@@ -169,7 +203,7 @@ function aval(ev,tt){if(tt<=ev[0][0])return ev[0][1];for(let i=1;i<ev.length;i++
 function autoStep(){if(!autoPlay||autoLen<=0)return;const tt=aT%autoLen;for(const k in auto)if(D[k]){setP(k,aval(auto[k],tt));lfc[k]=P[k]}}
 /* ---------- GPU core ---------- */
 if(!GX){$('msg').textContent='WebGL2 is not available here, so MediaMelter cannot start.';throw new Error('WebGL2 unavailable')}
-let TG={},HC=null,HS=null,KH=24,head=0,histN=0,hsHead=0,hsN=0,ci=0,Zt,FLOWT,fw=128,fh=72,fprev=null,flowA=null,TC=null,TCw=0,TCh=0,cc=null,ccx=null,PAL=null,stt=null,loopOn=false,swapL=-1,lay=null,projMedia=[],projSel=null;
+let GM=null,TG={},HC=null,HS=null,KH=24,head=0,histN=0,hsHead=0,hsN=0,ci=0,Zt,FLOWT,fw=128,fh=72,fprev=null,flowA=null,TC=null,TCw=0,TCh=0,cc=null,ccx=null,PAL=null,stt=null,loopOn=false,swapL=-1,lay=null,projMedia=[],projSel=null;
 const VS=`#version 300 es
 in vec2 a;out vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
 const HD=`#version 300 es
@@ -195,13 +229,13 @@ const SH={
 copy:`uniform sampler2D tx;void main(){o=vec4(texture(tx,uv).rgb,1.);}`,
 copyF:`uniform sampler2D tx;void main(){o=vec4(texture(tx,vec2(uv.x,1.-uv.y)).rgb,1.);}`,
 copyA:`uniform sampler2DArray ta;uniform float layer;void main(){o=vec4(texture(ta,vec3(uv,layer)).rgb,1.);}`,
-pres:`uniform sampler2D tx,mk;uniform float ov;void main(){vec3 c=texture(tx,uv).rgb;if(ov>.5){float m=texture(mk,vec2(uv.x,1.-uv.y)).r;c=mix(c,vec3(.95,.33,.95),m*.55);}o=vec4(c,1.);}`,
+pres:`uniform sampler2D tx,tb,mk;uniform float ov,muse;void main(){float m0=texture(mk,vec2(uv.x,1.-uv.y)).r;float m=muse>.5?m0:1.;vec3 c=mix(texture(tb,uv).rgb,texture(tx,uv).rgb,m);if(ov>.5)c=mix(c,vec3(.95,.33,.95),m0*.55);o=vec4(c,1.);}`,
 src:CFX+`uniform sampler2D tx,mk;uniform float shift,mmode,sc;
 void main(){vec2 px=floor(gl_FragCoord.xy);float s=shift*sc/R.x;vec3 c0=texture(tx,uv).rgb;
  vec3 c=vec3(texture(tx,uv+vec2(s,0.)).r,c0.g,texture(tx,uv-vec2(s,0.)).b);c=cfx(c,px);
  float m=1.;if(mmode>.5&&mmode<1.5)m=lm(c0)/765.;else if(mmode>1.5&&mmode<2.5)m=1.-lm(c0)/765.;else if(mmode>2.5)m=texture(mk,vec2(uv.x,1.-uv.y)).r;
  o=vec4(mix(c0,c,m),1.);}`,
-evolve:`uniform sampler2D tcur,tsrc,tflow;uniform float t,m,down,sc,hold,seed,kd,fk,fw;uniform vec2 pm;uniform int dirm,dax;
+evolve:`uniform sampler2D tcur,tsrc,tflow,tmk;uniform float t,m,down,sc,hold,seed,kd,fk,fw,muse;uniform vec2 pm;uniform int dirm,dax;
 void main(){
  vec2 px=vec2(floor(gl_FragCoord.x),R.y-1.-floor(gl_FragCoord.y));
  bool vt=dirm<2;float l=(vt?px.x:px.y)/sc,pos=vt?px.y:px.x;
@@ -216,6 +250,7 @@ void main(){
  q=clamp(floor(q+.5),vec2(0.),R-1.);
  vec4 c=texelFetch(tcur,ivec2(int(q.x),int(R.y-1.-q.y)),0);
  if(hold>0.&&hs(px+seed)<hold)c=texelFetch(tsrc,ivec2(int(px.x),int(R.y-1.-px.y)),0);
+ if(muse>.5){float m0=texture(tmk,vec2(uv.x,1.-uv.y)).r;c=mix(texelFetch(tsrc,ivec2(int(px.x),int(R.y-1.-px.y)),0),c,m0);}
  o=vec4(c.rgb,1.);}`,
 base:`uniform sampler2D tcur;uniform sampler2DArray th;uniform float useL,layer,slit,head,K,avail;
 void main(){
@@ -262,9 +297,9 @@ void main(){
   int xm=int(mod(gl_FragCoord.x/sc,3.));vec3 mk=xm==0?vec3(1.,.72,.72):xm==1?vec3(.72,1.,.72):vec3(.72,.72,1.);c*=mix(vec3(1.),mk,.6*cr);
   vec2 c2=uv*2.-1.;c*=1.-.4*cr*dot(c2,c2)*.5;c*=1.+.18*cr;}
  o=vec4(clamp(c,0.,1.),1.);}`,
-raw:`uniform sampler2D tx;uniform float pr,seed,sc;uniform int mode;
+raw:`uniform sampler2D tx;uniform float pr,seed,sc,keep,blk;uniform int mode;
 void main(){vec2 px=floor(gl_FragCoord.xy);vec4 c=texelFetch(tx,ivec2(px),0);
- if(hs(px+seed)>pr){o=vec4(c.rgb,1.);return;}
+ if(hs(px+seed)>pr||hs(floor(px/blk)+seed*.37)<keep){o=vec4(c.rgb,1.);return;}
  float r2=hs(px*1.31+seed*1.7),r3=hs(px*.77+seed*2.3);int ch=int(r2*3.);vec3 v=c.rgb;
  if(mode==0){v[ch]=r3;}
  else if(mode==1){vec2 q=floor(vec2(hs(px+seed*3.1),hs(px+seed*4.7))*R);v=texelFetch(tx,ivec2(q),0).rgb;}
@@ -275,6 +310,9 @@ void main(){vec2 px=floor(gl_FragCoord.xy);vec4 c=texelFetch(tx,ivec2(px),0);
  else if(mode==6){float n=max(2.,floor((4.+r3*40.)*sc)),bx=floor(px.x/n)*n;v=texelFetch(tx,ivec2(int(clamp(bx+(n-1.-(px.x-bx)),0.,R.x-1.)),int(px.y)),0).rgb;}
  else{float n=1.+floor(r3*400.);v=(v+texelFetch(tx,ivec2(int(clamp(px.x-n,0.,R.x-1.)),int(px.y)),0).rgb)*.5;}
  o=vec4(v,1.);}`,
+copyO:`uniform sampler2D tx;uniform vec2 off;void main(){o=vec4(texture(tx,uv+off).rgb,1.);}`,
+keep:`uniform sampler2D tx,tc;uniform float keep,blk,seed;void main(){vec2 b=floor(gl_FragCoord.xy/blk);o=hs(b+seed)<keep?vec4(texture(tx,uv).rgb,1.):vec4(texture(tc,uv).rgb,1.);}`,
+mixt:`uniform sampler2D ta,tb;uniform float amt;void main(){o=vec4(mix(texture(ta,uv).rgb,texture(tb,uv).rgb,amt),1.);}`,
 pat:`uniform sampler2D tx;uniform int mode,bw,fr,seed,srcId,pri,nm;uniform float camt;uniform int oth[8];
 void main(){ivec2 ip=ivec2(int(gl_FragCoord.x),int(R.y)-1-int(gl_FragCoord.y));int yy=ip.y/bw,xx=ip.x/bw;
  int j=mode==1?xx:mode==2?xx+yy:mode==3?yy+fr:yy;int id=mode==2?xx*7919+yy:j;
@@ -303,25 +341,60 @@ function freeTg(g){if(g){GX.deleteTexture(g.t);GX.deleteFramebuffer(g.fb)}}
 function mkArr(w,h,n){const t=GX.createTexture();GX.bindTexture(GX.TEXTURE_2D_ARRAY,t);GX.texStorage3D(GX.TEXTURE_2D_ARRAY,1,GX.RGBA8,w,h,n);
  GX.texParameteri(GX.TEXTURE_2D_ARRAY,GX.TEXTURE_MIN_FILTER,GX.LINEAR);GX.texParameteri(GX.TEXTURE_2D_ARRAY,GX.TEXTURE_MAG_FILTER,GX.LINEAR);GX.texParameteri(GX.TEXTURE_2D_ARRAY,GX.TEXTURE_WRAP_S,GX.CLAMP_TO_EDGE);GX.texParameteri(GX.TEXTURE_2D_ARRAY,GX.TEXTURE_WRAP_T,GX.CLAMP_TO_EDGE);return t}
 initGL();
-const palArr=()=>{const p=PALS[$('pal').value],a=new Float32Array(60);p.forEach((c,i)=>{a[i*3]=c[0];a[i*3+1]=c[1];a[i*3+2]=c[2]});return{a,n:p.length}};
+const palArr=()=>{const p=palGet().slice(0,20),a=new Float32Array(60);p.forEach((c,i)=>{a[i*3]=c[0];a[i*3+1]=c[1];a[i*3+2]=c[2]});return{a,n:p.length}};
 PAL=palArr();
 
 function alloc(iw,ih){W=+$('res').value;H=Math.max(2,Math.round(W*ih/iw)&~1);cv.width=W;cv.height=H;
- for(const k of ['src','b','s1','s2','o','o2','tp','c0','c1','cs']){freeTg(TG[k])}
- for(const k of ['src','b','s1','s2','o','o2','tp','c0','c1'])TG[k]=mkTg(W,H);
+ for(const k of ['src','b','s1','s2','o','o2','o3','tp','c0','c1','cs']){freeTg(TG[k])}
+ for(const k of ['src','b','s1','s2','o','o2','o3','tp','c0','c1'])TG[k]=mkTg(W,H);
  TG.c=[TG.c0,TG.c1];ci=0;const cw=Math.min(640,W);TG.cs=mkTg(cw,Math.max(2,Math.round(cw*H/W)&~1));
  KH=Math.max(8,Math.min(40,Math.floor(2e8/(W*H*4))));if(HC)GX.deleteTexture(HC);HC=mkArr(W,H,KH);if(HS){GX.deleteTexture(HS);HS=null}hsN=0;hsHead=0;
  ms.forEach(m=>{if(m.f){freeTg(m.f);m.f=null}});
  fh=Math.max(8,Math.round(fw*H/W/4)*4);vc.width=fw;vc.height=fh;fprev=null;flowA=null;
- cimg=null;gen++;fr=0;head=0;histN=0;stt=null;swapL=-1;lay=null}
+ ensureMask();$('selov').width=W;$('selov').height=H;cimg=null;gen++;fr=0;head=0;histN=0;stt=null;swapL=-1;lay=null}
 function upMedia(m){GX.bindTexture(GX.TEXTURE_2D,m.t);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,true);GX.texImage2D(GX.TEXTURE_2D,0,GX.RGBA,GX.RGBA,GX.UNSIGNED_BYTE,m.el);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,false)}
-function mkMask(w,h,d){w=w||256;h=h||Math.max(16,Math.round(256*H/W));d=d||new Uint8Array(w*h);return{w,h,d,t:mkTex(w,h,true,GX.R8,GX.RED,GX.UNSIGNED_BYTE,d)}}
+const mcv=document.createElement('canvas'),mctx=mcv.getContext('2d',{willReadFrequently:true}),selc=document.getElementById('selov'),sctx=selc.getContext('2d');
+let selDrag=null,polyPts=[],freePts=[];
+function mkMask(w,h,d){d=d||new Uint8Array(w*h);return{w,h,d,t:mkTex(w,h,true,GX.R8,GX.RED,GX.UNSIGNED_BYTE,d)}}
 function upMask(k){GX.bindTexture(GX.TEXTURE_2D,k.t);GX.pixelStorei(GX.UNPACK_ALIGNMENT,1);GX.texImage2D(GX.TEXTURE_2D,0,GX.R8,k.w,k.h,0,GX.RED,GX.UNSIGNED_BYTE,k.d)}
-function paintAt(){const m=ms[+$('medsel').value];if(!m)return;if(!m.mk)m.mk=mkMask();const k=m.mk,cx=mx*k.w/W,cy=my*k.h/H,r=Math.max(1,P.brush*k.w/480),er=$('merase').checked;
+function ensureMask(){const mw=512,mh=Math.max(16,Math.round(mw*H/W));if(!GM||GM.h!=mh){if(GM)GX.deleteTexture(GM.t);freeTg(TG.ms);GM=mkMask(mw,mh);TG.ms=mkTg(mw,mh)}}
+function applySel(draw){ensureMask();mcv.width=GM.w;mcv.height=GM.h;mctx.fillStyle='#000';mctx.fillRect(0,0,GM.w,GM.h);mctx.fillStyle='#fff';mctx.strokeStyle='#fff';
+ const f=P.feather*GM.w/480;mctx.filter=f>0?'blur('+f+'px)':'none';draw(mctx,GM.w/W,GM.h/H);mctx.filter='none';
+ const d=mctx.getImageData(0,0,GM.w,GM.h).data,mode=$('mmode').value;
+ for(let i=0;i<GM.d.length;i++){const v=d[i*4];GM.d[i]=mode=='add'?Math.max(GM.d[i],v):mode=='sub'?Math.min(GM.d[i],255-v):v}
+ upMask(GM);$('muse').checked=true;render(false)}
+function dab(){ensureMask();const k=GM,cx=mx*k.w/W,cy=my*k.h/H,r=Math.max(1,P.brush*k.w/480),er=$('mmode').value=='sub';
  for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(k.h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(k.w-1,Math.ceil(cx+r));x++){const d=Math.hypot(x-cx,y-cy);if(d>r)continue;const v=255*Math.min(1,(1-d/r)*2),i=y*k.w+x;k.d[i]=er?Math.max(0,k.d[i]-v):Math.max(k.d[i],v)}
- m.mask='paint';$('mask').value='paint';upMask(k);if(paused)render(false)}
+ upMask(k);$('muse').checked=true;render(false)}
+function wand(x,y){ensureMask();run(PG.copyF,TG.ms,[['tx',TG.src.t]],{});const w=GM.w,h=GM.h,px=new Uint8Array(w*h*4);GX.bindFramebuffer(GX.FRAMEBUFFER,TG.ms.fb);GX.readPixels(0,0,w,h,GX.RGBA,GX.UNSIGNED_BYTE,px);
+ const sx=clamp(Math.round(x*w/W),0,w-1),sy=clamp(Math.round(y*h/H),0,h-1),si=(sy*w+sx)*4,r0=px[si],g0=px[si+1],b0=px[si+2],tol=P.tol*7.65,sel=new Uint8ClampedArray(w*h*4),seen=new Uint8Array(w*h),st=[sy*w+sx];seen[sy*w+sx]=1;
+ while(st.length){const i=st.pop(),x1=i%w,y1=(i/w)|0,j=i*4;sel[j]=sel[j+1]=sel[j+2]=255;sel[j+3]=255;
+  for(const n of [x1>0?i-1:-1,x1<w-1?i+1:-1,y1>0?i-w:-1,y1<h-1?i+w:-1]){if(n<0||seen[n])continue;seen[n]=1;const q=n*4;if(Math.abs(px[q]-r0)+Math.abs(px[q+1]-g0)+Math.abs(px[q+2]-b0)<=tol)st.push(n)}}
+ const sc2=document.createElement('canvas');sc2.width=w;sc2.height=h;sc2.getContext('2d').putImageData(new ImageData(sel,w,h),0,0);applySel(c=>c.drawImage(sc2,0,0))}
+const polyFill=pts=>(c,a,b)=>{c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x*a,y*b):c.moveTo(x*a,y*b));c.closePath();c.fill()};
+function toolDown(tl){if(tl=='brush'){selDrag={t:'brush'};dab();return}if(tl=='poly'){polyPts.push([mx,my]);drawPrev();return}if(tl=='wand'){wand(mx,my);return}
+ selDrag={t:tl,x0:mx,y0:my};if(tl=='free')freePts=[[mx,my]]}
+function toolMove(){if(!selDrag)return;if(selDrag.t=='brush'){dab();return}if(selDrag.t=='free')freePts.push([mx,my]);drawPrev()}
+function toolUp(){const s=selDrag;selDrag=null;if(!s||s.t=='brush')return;
+ const x0=Math.min(s.x0,mx),y0=Math.min(s.y0,my),x1=Math.max(s.x0,mx),y1=Math.max(s.y0,my);
+ if(s.t=='rect'){if(x1-x0>1&&y1-y0>1)applySel((c,a,b)=>c.fillRect(x0*a,y0*b,(x1-x0)*a,(y1-y0)*b))}
+ else if(s.t=='ell'){if(x1-x0>1&&y1-y0>1)applySel((c,a,b)=>{c.beginPath();c.ellipse((x0+x1)/2*a,(y0+y1)/2*b,(x1-x0)/2*a,(y1-y0)/2*b,0,0,6.2832);c.fill()})}
+ else if(s.t=='free'&&freePts.length>2)applySel(polyFill(freePts.slice()));
+ freePts=[];drawPrev()}
+function closePoly(){if(polyPts.length>2)applySel(polyFill(polyPts.slice()));polyPts=[];drawPrev()}
+function drawPrev(){sctx.clearRect(0,0,selc.width,selc.height);sctx.lineWidth=Math.max(1.5,W/480*1.5);sctx.strokeStyle='#ffc857';sctx.setLineDash([6,4]);const tl=$('mtool').value;
+ if(selDrag&&(tl=='rect'||tl=='ell')){const x0=Math.min(selDrag.x0,mx),y0=Math.min(selDrag.y0,my),x1=Math.max(selDrag.x0,mx),y1=Math.max(selDrag.y0,my);sctx.beginPath();if(tl=='rect')sctx.rect(x0,y0,x1-x0,y1-y0);else sctx.ellipse((x0+x1)/2,(y0+y1)/2,(x1-x0)/2,(y1-y0)/2,0,0,6.2832);sctx.stroke()}
+ else if(selDrag&&tl=='free'&&freePts.length>1){sctx.beginPath();freePts.forEach(([x,y],i)=>i?sctx.lineTo(x,y):sctx.moveTo(x,y));sctx.stroke()}
+ else if(tl=='poly'&&polyPts.length){sctx.beginPath();polyPts.forEach(([x,y],i)=>i?sctx.lineTo(x,y):sctx.moveTo(x,y));sctx.lineTo(mx,my);sctx.stroke();sctx.setLineDash([]);sctx.fillStyle='#f253f2';polyPts.forEach(([x,y])=>sctx.fillRect(x-3,y-3,6,6))}}
+function extractPal(n){ensureMask();run(PG.copyF,TG.ms,[['tx',TG.src.t]],{});const w=GM.w,h=GM.h,px=new Uint8Array(w*h*4);GX.bindFramebuffer(GX.FRAMEBUFFER,TG.ms.fb);GX.readPixels(0,0,w,h,GX.RGBA,GX.UNSIGNED_BYTE,px);
+ const pts=[];for(let i=0;i<w*h;i+=2)pts.push([px[i*4],px[i*4+1],px[i*4+2]]);let boxes=[pts];
+ while(boxes.length<n){let bi=0,bs=-1,ch=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let c=0;c<3;c++){let lo=255,hi=0;for(const p of b){if(p[c]<lo)lo=p[c];if(p[c]>hi)hi=p[c]}if(hi-lo>bs){bs=hi-lo;bi=i;ch=c}}});if(bs<=0)break;
+  const b=boxes[bi].sort((a,c)=>a[ch]-c[ch]),m=b.length>>1;boxes.splice(bi,1,b.slice(0,m),b.slice(m))}
+ const cols=boxes.filter(b=>b.length).map(b=>{const s=[0,0,0];for(const p of b){s[0]+=p[0];s[1]+=p[1];s[2]+=p[2]}return s.map(v=>v/b.length)}).sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
+ palEdit=cols.map(r2h);palUI();$('pal').value='edit';msg('Extracted '+palEdit.length+' colours from the picture.')}
+
 function srcFx(m){if(!hasFX(m.fx))return m.t;if(!m.f||m.f.w!=W||m.f.h!=H)m.f=mkTg(W,H);const F=m.fx;
- run(PG.src,m.f,[['tx',m.t],['mk',m.mk?m.mk.t:Zt]],{shift:F.shift,crush:F.crush,xr:F.xor,pal:F.pal,dith:F.dith,mmode:{off:0,lum:1,lumi:2,paint:3}[m.mask||'off'],sc:W/480,seed:Math.random()*1000,pl:PAL.a,np:PAL.n});return m.f.t}
+ run(PG.src,m.f,[['tx',m.t],['mk',Zt]],{shift:F.shift,crush:F.crush,xr:F.xor,pal:F.pal,dith:F.dith,mmode:0,sc:W/480,seed:Math.random()*1000,pl:PAL.a,np:PAL.n});return m.f.t}
 function histSave(){if(stt)return;head=(head+1)%KH;histN=Math.min(KH,histN+1);GX.bindFramebuffer(GX.READ_FRAMEBUFFER,TG.c[ci].fb);GX.bindTexture(GX.TEXTURE_2D_ARRAY,HC);GX.copyTexSubImage3D(GX.TEXTURE_2D_ARRAY,0,0,0,head,0,0,W,H)}
 function hsSave(tex){if(!HS)HS=mkArr(W,H,KH);run(PG.copy,TG.tp,[['tx',tex]],{});hsHead=(hsHead+1)%KH;hsN=Math.min(KH,hsN+1);GX.bindFramebuffer(GX.READ_FRAMEBUFFER,TG.tp.fb);GX.bindTexture(GX.TEXTURE_2D_ARRAY,HS);GX.copyTexSubImage3D(GX.TEXTURE_2D_ARRAY,0,0,0,hsHead,0,0,W,H)}
 function seedCur(){PAL=palArr();ms.forEach(m=>{m.o=srcFx(m)});composeSrc();run(PG.copy,TG.c[ci],[['tx',TG.src.t]],{});stt=null;head=KH-1;histN=0;histSave()}
@@ -331,17 +404,17 @@ function composeSrc(){const k=ms.length;if(!k)return;const md=$('ilmode').value,
  if(so!==''&&ms[+so]){cp(ms[+so].o,TG.src);return}
  const tl=md=='tl'&&k>1,s=tlState(),pri=tl?(s.pr<.5?s.a:s.b):Math.min(k-1,+$('prim').value||0),oth=[];for(let i=0;i<k;i++)if(i!=pri)oth.push(i);
  const chunk=md=='rand'||md=='self'||tl||(k==1&&P.selfmix>0),selfU=md=='self'||k==1?1:P.selfmix/100;
- if(chunk&&!tl&&(md=='self'||P.selfmix>0))hsSave(ms[pri].o);
+ if(chunk&&!tl&&(md=='self'||P.selfmix>0)&&ms[pri].v)hsSave(ms[pri].o);
  if(!chunk&&k==1){cp(ms[0].o,TG.src);return}
  if(!lay||lay.age>=P.chold||lay.k!=k||lay.md!=md||lay.pri!=pri){lay={age:0,k,md,pri,seed:Math.random()*1e6|0,on:tl||Math.random()*100<P.cchance,rects:[]};
   if(chunk){const sc=W/480,cov=tl?(s.pr<.5?s.pr*2:2-2*s.pr):P.camt/100,sz=(8+P.ilace*6)*sc,n=Math.round(W*H*cov*(tl?2.2:1)/(sz*sz));
    for(let i=0;i<n;i++){const w=Math.round((8+(Math.random()*P.ilace*12|0))*sc),h=Math.random()<.4?w:Math.round((8+(Math.random()*P.ilace*12|0))*sc);
-    lay.rects.push({x:Math.random()*(W-1)|0,y:Math.random()*(H-1)|0,w,h,j:tl?(s.pr<.5?s.b:s.a):(oth.length&&Math.random()>=selfU?oth[Math.random()*oth.length|0]:-1),a:1+(Math.random()*Math.max(1,P.sage)|0)})}}}
+    const rx=Math.random()*(W-1)|0,ry=Math.random()*(H-1)|0;lay.rects.push({x:rx,y:ry,ox:(Math.random()*Math.max(1,W-w)|0)-rx,oy:(Math.random()*Math.max(1,H-h)|0)-ry,w,h,j:tl?(s.pr<.5?s.b:s.a):(oth.length&&Math.random()>=selfU?oth[Math.random()*oth.length|0]:-1),a:1+(Math.random()*Math.max(1,P.sage)|0)})}}}
  lay.age++;
  cp(ms[pri].o,TG.src);
  if(!lay.on||(tl&&s.pr==0))return;
  if(chunk){for(const r of lay.rects){GX.enable(GX.SCISSOR_TEST);GX.scissor(r.x,H-(r.y+r.h),r.w,r.h);
-   if(r.j>=0)cp(ms[r.j].o,TG.src);else if(hsN>1)run(PG.copyA,TG.src,[['ta',HS,1]],{layer:((hsHead-Math.min(r.a,hsN-1))%KH+KH)%KH});
+   if(r.j>=0)cp(ms[r.j].o,TG.src);else if(!ms[pri].v)run(PG.copyO,TG.src,[['tx',ms[pri].o]],{off:[r.ox/W,-r.oy/H]});else if(hsN>1)run(PG.copyA,TG.src,[['ta',HS,1]],{layer:((hsHead-Math.min(r.a,hsN-1))%KH+KH)%KH});
    GX.disable(GX.SCISSOR_TEST)}return}
  const pm={rows:0,cols:1,check:2,field:3}[md];
  oth.forEach(i=>run(PG.pat,TG.src,[['tx',ms[i].o]],{mode:pm,bw:Math.max(1,Math.round(P.ilace*W/480)),fr,seed:lay.seed,srcId:i,pri,camt:P.camt,nm:oth.length,oth:Int32Array.from([...oth,0,0,0,0,0,0,0,0].slice(0,8))}))}
@@ -389,21 +462,22 @@ function rmMedia(i){const m=ms[i];if(!m)return;if(m.v){m.v.pause();m.v.remove()}
  if(!ms.length){addDemo();msg('Removed '+m.n+'. Back to the demo picture.');return}
  tlUI();ms.forEach(x=>{x.o=srcFx(x)});composeSrc();render(false);msg('Removed '+m.n)}
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();msg('The graphics card reset. Restoring…')});
-cv.addEventListener('webglcontextrestored',()=>{try{initGL();TG={};HC=null;HS=null;TC=null;ms.forEach(m=>{m.t=mkTex(2,2);upMedia(m);m.f=null;if(m.mk)m.mk=mkMask(m.mk.w,m.mk.h,m.mk.d)});realloc();msg('Graphics restored.')}catch(x){console.error(x);msg('Could not restore the graphics. Please reload.')}});
+cv.addEventListener('webglcontextrestored',()=>{try{initGL();TG={};HC=null;HS=null;TC=null;GM=null;DM.tex=null;DM.g=-1;ms.forEach(m=>{m.t=mkTex(2,2);upMedia(m);m.f=null});realloc();msg('Graphics restored.')}catch(x){console.error(x);msg('Could not restore the graphics. Please reload.')}});
 function realloc(){const e=ms[0]&&ms[0].el;if(!e)return;alloc(e.videoWidth||e.naturalWidth||e.width,e.videoHeight||e.naturalHeight||e.height);seedCur();render(false)}
 $('res').onchange=realloc;
 /* ---------- project files ---------- */
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function projData(){return{app:'MediaMelter',v:1,P:{...P},S:Object.fromEntries([...SEL,'solo','prim'].map(i=>[i,$(i).value])),fb:$('fb').checked,M:mods.map(({t,s,r,d})=>({t,s,r,d})),mm,scenes,auto,autoLen,
- media:ms.map(m=>({n:m.n,fx:m.fx,mask:m.mask||'off',am:m.am,mk:m.mk?{w:m.mk.w,h:m.mk.h,d:b64(m.mk.d)}:null}))}}
-function applyProjMedia(){if(!projMedia.length)return;projMedia.forEach(pm=>{const m=ms.find(x=>x.n==pm.n&&!x.pj);if(!m)return;m.pj=1;Object.assign(m.fx,pm.fx);m.mask=pm.mask;m.am=pm.am;if(pm.mk){if(m.mk)GX.deleteTexture(m.mk.t);m.mk=mkMask(pm.mk.w,pm.mk.h,unb64(pm.mk.d))}});
+function projData(){return{app:'MediaMelter',v:2,P:{...P},S:Object.fromEntries([...SEL,'solo','prim'].map(i=>[i,$(i).value])),fb:$('fb').checked,M:mods.map(({t,s,r,d})=>({t,s,r,d})),mm,scenes,auto,autoLen,pals:CUST,palEdit,muse:$('muse').checked,
+ mask:GM?{w:GM.w,h:GM.h,d:b64(GM.d)}:null,media:ms.map(m=>({n:m.n,fx:m.fx,am:m.am}))}}
+function applyProjMedia(){if(!projMedia.length)return;projMedia.forEach(pm=>{const m=ms.find(x=>x.n==pm.n&&!x.pj);if(!m)return;m.pj=1;Object.assign(m.fx,pm.fx);m.am=pm.am});
  if(projSel){if(ms[+projSel.prim])$('prim').value=projSel.prim;if(projSel.solo===''||ms[+projSel.solo])$('solo').value=projSel.solo}fxShow();aUI()}
 function loadProject(j){if(!j||j.app!='MediaMelter'){msg('That is not a MediaMelter project file.');return}
+ if(j.pals){Object.assign(CUST,j.pals);palSave();palOpts()}if(j.palEdit){palEdit=j.palEdit;palUI()}
  apply({P:j.P,S:Object.fromEntries(Object.entries(j.S||{}).filter(([k])=>k!='solo'&&k!='prim')),fb:j.fb,M:j.M},true);
  projSel={solo:(j.S||{}).solo||'',prim:(j.S||{}).prim||'0'};Object.assign(mm,j.mm||{});if(j.scenes){scenes=j.scenes;try{localStorage.setItem(SK,JSON.stringify(scenes))}catch(e){}sUI()}
  auto=j.auto||{};autoLen=j.autoLen||0;ms.forEach(m=>m.pj=0);projMedia=j.media||[];applyProjMedia();
  const miss=projMedia.filter(p=>!ms.find(m=>m.n==p.n)).map(p=>p.n);msg(miss.length?'Project loaded. Load these files to restore their effects: '+miss.join(', '):'Project loaded.');
- realloc();render(false)}
+ realloc();if(j.mask){ensureMask();if(GM.w==j.mask.w&&GM.h==j.mask.h){GM.d.set(unb64(j.mask.d));upMask(GM)}}$('muse').checked=!!j.muse;render(false)}
 $('pjsave').onclick=()=>save('mediamelter_project_'+num()+'.json',JSON.stringify(projData()));
 $('pjload').onclick=()=>$('pjfile').click();
 $('pjfile').onchange=async e=>{try{loadProject(JSON.parse(await e.target.files[0].text()))}catch(x){console.error(x);msg('Could not read that project file.')}e.target.value=''};
@@ -412,7 +486,10 @@ $('load').onclick=()=>{$('file').dataset.add='';$('file').click()};$('add').oncl
 $('file').onchange=e=>{loadMedia(e.target.files,!!e.target.dataset.add);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)loadMedia(e.dataTransfer.files,false)});
 function pt(e){const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)*W/r.width;my=(e.clientY-r.top)*H/r.height}
-cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt(e);if(paintMode){painting=true;paintAt();return}down=true};cv.onpointermove=e=>{if(painting){pt(e);paintAt()}else if(down)pt(e)};cv.onpointerup=cv.onpointercancel=()=>{down=false;painting=false};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt(e);const tl=$('mtool').value;if(tl!='off'){toolDown(tl);return}down=true};
+cv.onpointermove=e=>{pt(e);const tl=$('mtool').value;if(tl!='off'){toolMove();if(tl=='poly')drawPrev()}};
+cv.onpointerup=cv.onpointercancel=()=>{down=false;toolUp()};
+cv.ondblclick=()=>{if($('mtool').value=='poly'){polyPts.pop();closePoly()}};
 
 /* ---------- modulators ---------- */
 const restore=k=>{if(k&&lfc[k]!=null)setP(k,lfc[k])};
@@ -438,17 +515,18 @@ function hit(d,skip,mode){const span=d.length-skip-1;if(span<2)return;
    case'echo':{const n=1+(Math.random()*400|0);for(let j=i+n;j<Math.min(d.length,i+n+64);j++)d[j]=(d[j]+d[j-n])>>1;break}}}}
 /* ---------- simulation + render ---------- */
 const MODES={noise:0,swap:1,smear:2,zero:3,bitflip:4,add:5,reverse:6,echo:7};
-function rawPass(a,b){run(PG.raw,b,[['tx',a.t]],{pr:Math.min(.5,nb()*60/(W*H)),seed:Math.random()*1000,sc:W/480,mode:MODES[$('mode').value]})}
+function rawPass(a,b){run(PG.raw,b,[['tx',a.t]],{pr:Math.min(.5,nb()*60/(W*H)),seed:Math.random()*1000,sc:W/480,keep:P.xkeep/100,blk:Math.max(2,P.xblk*W/480),mode:MODES[$('mode').value]})}
 function evolve(){const vid=ms.some(x=>x.v),sc=W/480;
- run(PG.evolve,TG.c[1-ci],[['tcur',TG.c[ci].t],['tsrc',TG.src.t],['tflow',FLOWT]],{t,m:P.melt/100,down:down?1:0,sc,hold:Math.max((P.hold/100)**2,vid?(P.feed/100)**2:0),seed:Math.random()*1000,kd:P.disp/100*24/382*sc,fk:vid?(P.oflow/25+P.mosh/50):0,fw,pm:[mx,my],dirm:{d:0,u:1,r:2,l:3}[$('mdir').value],dax:{h:0,v:1,b:2}[$('dax').value]});ci=1-ci}
-function sim(){
+ run(PG.evolve,TG.c[1-ci],[['tcur',TG.c[ci].t],['tsrc',TG.src.t],['tflow',FLOWT],['tmk',GM.t]],{muse:$('muse').checked?1:0,t,m:P.melt/100,down:down?1:0,sc,hold:Math.max((P.hold/100)**2,vid?(P.feed/100)**2:0),seed:Math.random()*1000,kd:P.disp/100*24/382*sc,fk:vid?(P.oflow/25+P.mosh/50):0,fw,pm:[mx,my],dirm:{d:0,u:1,r:2,l:3}[$('mdir').value],dax:{h:0,v:1,b:2}[$('dax').value]});ci=1-ci}
+async function sim(){
  autoStep();fadeStep();lfo();PAL=palArr();
  const so=$('solo').value,tl=$('ilmode').value=='tl'&&ms.length>1,s=tl?tlState():null;
  ms.forEach((m,i)=>{const use=so!==''?i==+so:(!s||i==s.a||i==s.b);if(!use)return;if(m.v&&m.v.readyState>=2)upMedia(m);m.o=srcFx(m)});
  composeSrc();
+ if($('dmon').checked&&DM.ok)await moshStep();
  if((P.oflow>0||P.mosh>0)&&ms.some(x=>x.v))flowStep();
  evolve();
- if(nb()>0&&$('fmt').value=='raw'&&$('fb').checked){rawPass(TG.c[ci],TG.c[1-ci]);ci=1-ci}
+ if(nb()>0&&$('fmt').value=='raw'&&$('fb').checked&&Math.random()*100<P.xchance){rawPass(TG.c[ci],TG.c[1-ci]);ci=1-ci}
  histSave();
  t+=.016;fr++;if(gl>0)gl--;
 }
@@ -457,7 +535,7 @@ function pickLayer(){
  if(!loopOn&&!stt&&histN>3&&Math.random()*100<P.stut){const len=Math.max(1,Math.min(P.slen,histN-1));stt={len,i:0,reps:Math.max(1,P.sreps)*len,rev:Math.random()*100<P.rev,base:head}}
  if(stt){const s=stt,off=s.rev?s.len-1-s.i%s.len:s.i%s.len,l=((s.base-s.len+1+off)%KH+KH)%KH;s.i++;if(!loopOn&&s.i>=s.reps)stt=null;return l}
  return -1}
-function present(t){const m=ms[+$('medsel').value];run(PG.pres,null,[['tx',t],['mk',m&&m.mk?m.mk.t:Zt]],{ov:paintMode?1:0})}
+function present(t){run(PG.pres,null,[['tx',t],['tb',TG.src.t],['mk',GM.t]],{ov:($('mshow').checked||$('mtool').value!='off')?1:0,muse:$('muse').checked?1:0})}
 async function corruptGL(fin,fb,sync){const g0=gen,mt=$('fmt').value=='webp'?'image/webp':'image/jpeg';
  run(PG.copyF,TG.cs,[['tx',fin.t]],{});
  const w=TG.cs.w,h=TG.cs.h,px=new Uint8Array(w*h*4);GX.bindFramebuffer(GX.FRAMEBUFFER,TG.cs.fb);GX.readPixels(0,0,w,h,GX.RGBA,GX.UNSIGNED_BYTE,px);
@@ -470,25 +548,55 @@ async function corruptGL(fin,fb,sync){const g0=gen,mt=$('fmt').value=='webp'?'im
    if(!TC||TCw!=w||TCh!=h){if(TC)GX.deleteTexture(TC);TC=mkTex(w,h);TCw=w;TCh=h}
    try{ccx.drawImage(im,0,0,w,h)}catch(x){res(null);return}
    GX.bindTexture(GX.TEXTURE_2D,TC);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,true);GX.texImage2D(GX.TEXTURE_2D,0,GX.RGBA,GX.RGBA,GX.UNSIGNED_BYTE,cc);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,false);
-   if(fb){run(PG.copy,TG.c[1-ci],[['tx',TC]],{});ci=1-ci}res(TC)};
+   run(PG.keep,TG.o3,[['tx',fin.t],['tc',TC]],{keep:P.xkeep/100,blk:Math.max(2,P.xblk*W/480),seed:Math.floor(fr/4)});if(fb){run(PG.copy,TG.c[1-ci],[['tx',TG.o3.t]],{});ci=1-ci}res(TG.o3.t)};
   im.onerror=()=>{URL.revokeObjectURL(u);busy=false;res(null)};im.src=u})}
 async function renderOut(fwd,force,fl){
  PAL=palArr();
  const L=fl!==undefined?fl:(fwd?pickLayer():-1),slit=P.slit>0&&histN>1?P.slit:0;
  run(PG.base,TG.b,[['tcur',TG.c[ci].t],['th',HC,1]],{useL:L>=0?1:0,layer:L>=0?L:0,slit,head,K:KH,avail:Math.max(0,histN-1)});
  let rt=TG.b;
- if(P.sort>0&&P.spass>0){const dv={r:[1,0,0],l:[1,0,1],d:[0,1,0],u:[0,1,1],dr:[1,1,0],ul:[1,1,1],dl:[-1,1,0],ur:[-1,1,1]}[$('sdir').value],ky={l:0,r:1,g:2,b:3,h:4,s:5,v:6,c:7}[$('skey').value],sd=Math.random()*1000,S=[TG.s1,TG.s2];
-  for(let i=0;i<P.spass;i++){const o2=S[i&1];run(PG.sort,o2,[['tx',rt.t]],{dir:[dv[0],dv[1]],par:i&1,thr:P.thr*7.65,amt:P.sort/100,rev:dv[2],keyM:ky,seed:sd});rt=o2}}
+ const full=$('sfull').checked;if(P.sort>0&&(P.spass>0||full)){const dv={r:[1,0,0],l:[1,0,1],d:[0,1,0],u:[0,1,1],dr:[1,1,0],ul:[1,1,1],dl:[-1,1,0],ur:[-1,1,1]}[$('sdir').value],ky={l:0,r:1,g:2,b:3,h:4,s:5,v:6,c:7}[$('skey').value],sd=Math.random()*1000,S=[TG.s1,TG.s2];
+  const npass=full?Math.min(512,dv[0]&&dv[1]?Math.min(W,H):(dv[1]?H:W)):P.spass;for(let i=0;i<npass;i++){const o2=S[i&1];run(PG.sort,o2,[['tx',rt.t]],{dir:[dv[0],dv[1]],par:i&1,thr:full?0:P.thr*7.65,amt:P.sort/100,rev:dv[2],keyM:ky,seed:sd});rt=o2}}
  run(PG.post,TG.o,[['tx',rt.t]],{shift:P.shift,crush:P.crush,xr:P.xor,pal:P.pal,dith:P.dith,vhs:P.vhs,crt:P.crt,t,sc:W/480,seed:Math.random()*1000,pl:PAL.a,np:PAL.n});
  let fin=TG.o;const raw=$('fmt').value=='raw',fb=$('fb').checked;
- if(fwd&&raw&&!fb&&nb()>0){rawPass(TG.o,TG.o2);fin=TG.o2}
+ const cdo=nb()>0&&Math.random()*100<P.xchance;
+ if(fwd&&raw&&!fb&&cdo){rawPass(TG.o,TG.o2);fin=TG.o2}
  let pt2=fin.t;
- if(fwd&&nb()>0&&!raw){
+ if(fwd&&cdo&&!raw){
   if(ruby){if(!fb&&TC)pt2=TC;if(!busy&&(force||performance.now()-last>140)){busy=true;last=performance.now();corruptGL(fin,fb,false)}}
   else{const r=await corruptGL(fin,fb,true);if(r)pt2=r}}
  present(pt2);
  if(fwd&&(mr||recF)){const e=xc();if(recF){fcap.push(new Promise(r=>e.toBlob(r,'image/png')));if(fcap.length>=1200)stopF()}}
 }
+/* ---------- true datamosh (real video codec, keyframes dropped) ---------- */
+const DM={ok:typeof VideoEncoder!='undefined'&&typeof VideoDecoder!='undefined',enc:null,dec:null,w:0,h:0,ts:0,g:-1,q:0,first:true,keyed:false,last:null,smear:0,cutReq:false,smearReq:false,heal:false,since:0,tex:null,have:false,ready:null,mc:null,mx:null,lastPri:-1,bad:false,keys:0,drops:0,outs:0,chunks:0};
+function dmClose(){try{if(DM.enc)DM.enc.close()}catch(e){}try{if(DM.dec)DM.dec.close()}catch(e){}DM.enc=DM.dec=null;if(DM.ready){DM.ready.close();DM.ready=null}}
+function dmInit(w,h){dmClose();Object.assign(DM,{w,h,g:gen,q:P.dmq,first:true,keyed:false,last:null,smear:0,since:0,have:false,bad:false});
+ DM.dec=new VideoDecoder({output:vf=>{DM.outs++;if(DM.ready)DM.ready.close();DM.ready=vf},error:e=>{console.error('decoder',e);DM.bad=true}});
+ DM.dec.configure({codec:'vp8',codedWidth:w,codedHeight:h,optimizeForLatency:true});
+ DM.enc=new VideoEncoder({output:c=>dmChunk(c),error:e=>{console.error('encoder',e);DM.bad=true}});
+ DM.enc.configure({codec:'vp8',width:w,height:h,bitrate:2e5+P.dmq*2.5e4,framerate:30,latencyMode:'realtime'})}
+function dmChunk(c){DM.chunks++;
+ if(c.type=='key'){if(DM.first||DM.heal){DM.first=false;DM.heal=false;DM.since=0;DM.keys++;DM.dec.decode(c);return}DM.drops++;return}
+ DM.last=c;DM.dec.decode(c)}
+async function moshStep(){if(!DM.ok||DM.bad)return;const w=TG.cs.w,h=TG.cs.h;
+ if(DM.g!=gen||DM.w!=w||DM.h!=h||Math.abs(DM.q-P.dmq)>=5)dmInit(w,h);
+ const tlm=$('ilmode').value=='tl'&&ms.length>1,st=tlm?tlState():null,pr=tlm?(st.pr<.5?st.a:st.b):0;
+ if(tlm&&$('dmauto').checked&&DM.lastPri>=0&&pr!=DM.lastPri)DM.cutReq=true;DM.lastPri=pr;
+ const ts=(DM.ts+=33333);let force=DM.cutReq;DM.cutReq=false;
+ if(!force&&Math.random()<Math.pow(P.dmcut/100,2)*.25)force=true;
+ if(P.dmref>0&&++DM.since>=P.dmref){DM.heal=true;force=true}
+ if(DM.smear<=0&&DM.last&&(DM.smearReq||Math.random()<Math.pow(P.dmsm/100,2)*.25)){DM.smear=P.dmsl;DM.smearReq=false}
+ if(DM.smear>0&&DM.last){DM.smear--;const buf=new Uint8Array(DM.last.byteLength);DM.last.copyTo(buf);DM.dec.decode(new EncodedVideoChunk({type:'delta',timestamp:ts,data:buf}))}
+ else if(DM.enc.encodeQueueSize<4){
+  run(PG.copyF,TG.cs,[['tx',TG.src.t]],{});const px=new Uint8Array(w*h*4);GX.bindFramebuffer(GX.FRAMEBUFFER,TG.cs.fb);GX.readPixels(0,0,w,h,GX.RGBA,GX.UNSIGNED_BYTE,px);
+  if(!DM.mc||DM.mc.width!=w||DM.mc.height!=h){DM.mc=document.createElement('canvas');DM.mc.width=w;DM.mc.height=h;DM.mx=DM.mc.getContext('2d')}
+  DM.mx.putImageData(new ImageData(new Uint8ClampedArray(px.buffer),w,h),0,0);
+  const kf=force||!DM.keyed;DM.keyed=true;const f=new VideoFrame(DM.mc,{timestamp:ts});DM.enc.encode(f,{keyFrame:kf});f.close()}
+ const vf=DM.ready;DM.ready=null;
+ if(vf){if(!DM.tex)DM.tex=mkTex(w,h);GX.bindTexture(GX.TEXTURE_2D,DM.tex);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,true);GX.texImage2D(GX.TEXTURE_2D,0,GX.RGBA,GX.RGBA,GX.UNSIGNED_BYTE,vf);GX.pixelStorei(GX.UNPACK_FLIP_Y_WEBGL,false);vf.close();DM.have=true}
+ if(DM.have){run(PG.copy,TG.tp,[['tx',TG.src.t]],{});run(PG.mixt,TG.src,[['ta',TG.tp.t],['tb',DM.tex]],{amt:P.dmmix/100})}}
+
 const render=(...a)=>renderOut(...a).catch(e=>console.error(e));
 async function loop(){const t0=performance.now();
  if(GX.isContextLost()){setTimeout(loop,250);return}
@@ -497,9 +605,9 @@ async function loop(){const t0=performance.now();
   setGains();
   if(!paused){tickAudio();
    if(swapL>=0){const l=swapL;swapL=-1;await renderOut(true,false,l)}
-   else{sim();if(!stt&&Math.random()<P.fswap/100){const A=head;sim();swapL=A}await renderOut(true)}}
+   else{await sim();if(!stt&&Math.random()<P.fswap/100){const A=head;await sim();swapL=A}await renderOut(true)}}
   else if(stepN){stepN=0;tlT+=1/(+$('fps').value||30);aT+=1/(+$('fps').value||30);tickAudio();const vv=vs();
-   if(vv.length){vv[0].onseeked=()=>{vv[0].onseeked=null;sim();render(true,true)};vv.forEach(v=>{const n=v.currentTime+1/30;v.currentTime=n>=v.duration?0:n})}else{sim();await renderOut(true,true)}}
+   if(vv.length){vv[0].onseeked=async()=>{vv[0].onseeked=null;await sim();render(true,true)};vv.forEach(v=>{const n=v.currentTime+1/30;v.currentTime=n>=v.duration?0:n})}else{await sim();await renderOut(true,true)}}
   else if(backN){backN=0;if(histN>1){head=(head-1+KH)%KH;histN--;fr--;t-=.016;vs().forEach(v=>v.currentTime=Math.max(0,v.currentTime-1/30));run(PG.copyA,TG.c[1-ci],[['ta',HC,1]],{layer:head});ci=1-ci;await renderOut(false)}}
  }catch(e){console.error(e);msg('Error: '+e.message)}
  $('info').textContent='frame '+fr+' · '+((performance.now()-t0)|0)+' ms · '+W+'×'+H+(paused?' · paused':'')+(mr?' · ● REC '+((performance.now()-rt)/1000|0)+'s':'')+(recF?' · ● '+fcap.length+' frames':'')+(autoRec?' · ● auto '+aT.toFixed(1)+'s':autoPlay?' · ▶ auto':'');
@@ -509,7 +617,7 @@ const setPause=p=>{paused=p;$('play').textContent=p?'Play':'Pause';vs().forEach(
 $('play').onclick=()=>setPause(!paused);$('fwd').onclick=()=>{setPause(true);stepN=1};$('back').onclick=()=>{setPause(true);backN=1};
 addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg=='SELECT'||tg=='INPUT'||tg=='TEXTAREA')return;
  kb=(kb+e.key.toLowerCase()).slice(-4);if(kb=='ruby'){ruby=!ruby;msg(ruby?'Ruby mode on 💎':'Ruby mode off')}
- if(e.key==' '){e.preventDefault();setPause(!paused)}else if(e.key=='ArrowRight'){setPause(true);stepN=1}else if(e.key=='ArrowLeft'){setPause(true);backN=1}else if(e.shiftKey&&/^Digit[1-8]$/.test(e.code)){recall(+e.code.slice(5)-1)}else if(/^[0-9]$/.test(e.key)){const i=+e.key;$('solo').value=i==0||!ms[i-1]?'':String(i-1)}else if(e.key=='s'||e.key=='S')shot()});
+ if(e.key==' '){e.preventDefault();setPause(!paused)}else if(e.key=='ArrowRight'){setPause(true);stepN=1}else if(e.key=='ArrowLeft'){setPause(true);backN=1}else if(e.shiftKey&&/^Digit[1-8]$/.test(e.code)){recall(+e.code.slice(5)-1)}else if(/^[0-9]$/.test(e.key)){const i=+e.key;$('solo').value=i==0||!ms[i-1]?'':String(i-1)}else if(e.key=='Enter'&&polyPts.length>2){closePoly()}else if(e.key=='Escape'){polyPts=[];selDrag=null;drawPrev()}else if(e.key=='s'||e.key=='S')shot()});
 
 /* ---------- presets ---------- */
 const BUILTIN={'Slow drip':{melt:70,hold:3,shift:6},'Harsh corrupt':{melt:30,hold:8,shift:20,bytes:30,xor:40,crush:2},'Pixel storm':{melt:10,hold:10,sort:80,thr:30,shift:10,bytes:6},'RGB bleed':{melt:50,hold:6,shift:45,slit:12},'Palette melt':{melt:45,hold:6,pal:100,dith:50},'Datamosh (video)':{melt:0,hold:0,feed:0,mosh:100,bytes:2}};
