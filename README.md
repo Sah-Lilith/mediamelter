@@ -50,14 +50,14 @@ Everything happens locally in your browser. Loaded media is never uploaded, and 
 - **Datamosh**: true datamosh (a real video codec with its keyframes dropped, plus smears and cuts) and a motion-based look-alike.
 - **Time**: slit-scan, random frame swap, stutter and loop, frame stepping.
 - **Several sources**: interlace, random square and rectangle chunks, a random-frames-of-itself mode (random chopped and moved bits for images), or a draggable timeline with glitchy transitions. Combine amount, chance and hold, a primary source, per-source effects.
-- **Mask**: one global mask with paint-style selection tools (brush, rectangle, ellipse, freehand, polygon, contiguous) that limits where the effects apply.
+- **Mask**: one global mask with paint-style selection tools (brush, rectangle, ellipse, freehand, polygon, contiguous) that limits where the effects you pick apply, while the others still cover the whole picture.
 - **Audio**: multiple audio sources, audio-reactive modulators, record to the end of an audio file.
 - **Control**: multiple LFOs, MIDI CC learn, presets, scenes (keyboard or MIDI recall), parameter automation, project files, lockable randomize.
 - **Export**: stills, PNG frame zips, and video with the original audio. Frame rate option.
 
 ## Keys
 
-`Space` play/pause · `←` `→` step · `S` save still · `1`-`9` show one source, `0` all · `Shift+1`-`Shift+8` recall scene
+`Space` play/pause · `←` `→` step · `S` save still · `1`-`9` show one source, `0` all · `Shift+1`-`Shift+8` recall scene · `+` `-` zoom the view (or use the mouse wheel; middle-drag to pan)
 
 ## MIDI
 
